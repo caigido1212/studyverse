@@ -1,0 +1,50 @@
+export enum QuestionType {
+  SINGLE_CHOICE = 'SINGLE_CHOICE',
+  MULTI_CHOICE = 'MULTI_CHOICE',
+  TRUE_FALSE_GROUP = 'TRUE_FALSE_GROUP',
+  SHORT_ANSWER = 'SHORT_ANSWER',
+}
+
+export enum QuestType {
+  MAIN_STORY = 'MAIN_STORY',
+  DAILY = 'DAILY',
+  MASTERY_SIDE = 'MASTERY_SIDE',
+}
+
+export enum QuestStatus {
+  ACTIVE = 'ACTIVE',
+  COMPLETED = 'COMPLETED',
+  CLAIMED = 'CLAIMED',
+  EXPIRED = 'EXPIRED',
+}
+
+export enum BattleStatus {
+  IN_PROGRESS = 'IN_PROGRESS',
+  VICTORY = 'VICTORY',
+  DEFEAT = 'DEFEAT',
+  ABANDONED = 'ABANDONED',
+}
+
+export enum BattleAction {
+  STRIKE = 'STRIKE',
+  OVERDRIVE = 'OVERDRIVE',
+  GUARD_SCAN = 'GUARD_SCAN',
+}
+
+export enum BossType {
+  MINI_BOSS = 'MINI_BOSS',
+  CHAPTER_BOSS = 'CHAPTER_BOSS',
+}
+
+export enum ItemType {
+  CONSUMABLE = 'CONSUMABLE',
+  COSMETIC_TITLE = 'COSMETIC_TITLE',
+  COSMETIC_FRAME = 'COSMETIC_FRAME',
+}
+
+export enum NodeStatus {
+  LOCKED = 'LOCKED',
+  UNLOCKED = 'UNLOCKED',
+  COMPLETED = 'COMPLETED',
+  COMING_SOON = 'COMING_SOON',
+}

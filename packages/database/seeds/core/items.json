@@ -1,0 +1,26 @@
+[
+  {
+    "code": "hp_potion",
+    "name": "Elixir of Clarity",
+    "description": "Hồi 35% Max HP ngay lập tức trong trận đấu (tối đa 2 bình/trận).",
+    "type": "CONSUMABLE",
+    "priceGold": 40,
+    "effectJson": { "healPercent": 35, "maxPerBattle": 2 }
+  },
+  {
+    "code": "aegis_scroll",
+    "name": "Aegis Scroll",
+    "description": "Tạo lá chắn chặn sát thương của 1 lần trả lời sai và giữ nguyên chuỗi Combo.",
+    "type": "CONSUMABLE",
+    "priceGold": 50,
+    "effectJson": { "absorbMiss": 1, "preserveCombo": true }
+  },
+  {
+    "code": "oracle_crystal",
+    "name": "Oracle Crystal",
+    "description": "Kích hoạt gợi ý Socratic chuyên sâu từ AURA mà không mất lượt.",
+    "type": "CONSUMABLE",
+    "priceGold": 30,
+    "effectJson": { "hintLevel": 2, "maxPerBattle": 2 }
+  }
+]

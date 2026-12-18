@@ -1,0 +1,16 @@
+{
+  "name": "studyverse",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "pnpm --filter @studyverse/website dev",
+    "dev:web": "pnpm --filter @studyverse/website dev",
+    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm --filter @studyverse/shared build && pnpm --filter @studyverse/website build",
+    "db:validate": "pnpm --filter @studyverse/database validate"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

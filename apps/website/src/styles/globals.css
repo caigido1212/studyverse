@@ -1,0 +1,60 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+:root {
+  --bg-void: #090b14;
+  --bg-surface: #121629;
+  --bg-elevated: #1b213d;
+  --accent-arcane: #7c5cff;
+  --accent-aether: #22d3ee;
+  --accent-gold: #f5b742;
+  --hp-player: #22c55e;
+  --hp-boss: #f43f5e;
+  --shield: #38bdf8;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-void);
+    color: #f1f5f9;
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(124, 92, 255, 0.14), transparent 40%),
+      radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.1), transparent 38%),
+      radial-gradient(circle at 50% 95%, rgba(124, 92, 255, 0.08), transparent 45%);
+    min-height: 100vh;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcane-panel {
+  background: linear-gradient(160deg, rgba(27, 33, 61, 0.85), rgba(18, 22, 41, 0.94));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.arcane-glow {
+  box-shadow:
+    0 0 0 1px rgba(124, 92, 255, 0.4),
+    0 0 28px rgba(124, 92, 255, 0.22);
+}
+
+.aether-glow {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.45),
+    0 0 24px rgba(34, 211, 238, 0.2);
+}
+
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.4rem 0;
+}

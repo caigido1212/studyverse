@@ -1,0 +1,456 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== ENUMS ====================
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTI_CHOICE
+  TRUE_FALSE_GROUP
+  SHORT_ANSWER
+}
+
+enum QuestType {
+  MAIN_STORY
+  DAILY
+  MASTERY_SIDE
+}
+
+enum QuestStatus {
+  ACTIVE
+  COMPLETED
+  CLAIMED
+  EXPIRED
+}
+
+enum BattleStatus {
+  IN_PROGRESS
+  VICTORY
+  DEFEAT
+  ABANDONED
+}
+
+enum BossType {
+  MINI_BOSS
+  CHAPTER_BOSS
+}
+
+enum ItemType {
+  CONSUMABLE
+  COSMETIC_TITLE
+  COSMETIC_FRAME
+}
+
+// ==================== AUTH & CHARACTER ====================
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  character            Character?
+  refreshTokens        RefreshToken[]
+  learningProgress     LearningProgress[]
+  practiceAttempts     PracticeAttempt[]
+  battleSessions       BattleSession[]
+  userQuests           UserQuest[]
+  xpTransactions       XPTransaction[]
+  currencyTransactions CurrencyTransaction[]
+  achievements         UserAchievement[]
+  tutorConversations   TutorConversation[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Character {
+  id             String    @id @default(cuid())
+  userId         String    @unique
+  displayName    String
+  avatarId       String    @default("scholar_01")
+  equippedTitle  String?
+  equippedFrame  String?
+  gradeLevel     Int       @default(10)
+  textbookSlug   String    @default("kntt")
+  level          Int       @default(1)
+  currentXp      Int       @default(0)
+  totalXp        Int       @default(0)
+  gold           Int       @default(100)
+  maxHp          Int       @default(100)
+  baseAtk        Int       @default(20)
+  streakDays     Int       @default(0)
+  lastActiveDate DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CharacterItem[]
+}
+
+model Item {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String
+  type        ItemType
+  priceGold   Int
+  effectJson  Json
+  isActive    Boolean  @default(true)
+
+  owners CharacterItem[]
+}
+
+model CharacterItem {
+  id          String @id @default(cuid())
+  characterId String
+  itemId      String
+  quantity    Int    @default(1)
+
+  character Character @relation(fields: [characterId], references: [id], onDelete: Cascade)
+  item      Item      @relation(fields: [itemId], references: [id])
+
+  @@unique([characterId, itemId])
+}
+
+// ==================== LEARNING & WORLD CONTENT ====================
+
+model Grade {
+  id       Int       @id
+  name     String
+  subjects Subject[]
+}
+
+model Textbook {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  chapters Chapter[]
+}
+
+model Subject {
+  id          String   @id @default(cuid())
+  gradeId     Int
+  slug        String   @unique
+  name        String
+  realmName   String
+  realmTheme  String
+  description String
+  mapPosX     Float
+  mapPosY     Float
+  isPublished Boolean  @default(false)
+  orderIndex  Int      @default(0)
+
+  grade    Grade     @relation(fields: [gradeId], references: [id])
+  chapters Chapter[]
+
+  @@index([gradeId, isPublished])
+}
+
+model Chapter {
+  id             String   @id @default(cuid())
+  subjectId      String
+  textbookId     String
+  slug           String   @unique
+  title          String
+  realmZoneName  String
+  orderIndex     Int
+  unlockRuleJson Json?
+  isPublished    Boolean  @default(false)
+
+  subject  Subject  @relation(fields: [subjectId], references: [id])
+  textbook Textbook @relation(fields: [textbookId], references: [id])
+  lessons  Lesson[]
+  bosses   Boss[]
+
+  @@index([subjectId, textbookId, orderIndex])
+}
+
+model Lesson {
+  id            String   @id @default(cuid())
+  chapterId     String
+  slug          String   @unique
+  title         String
+  orderIndex    Int
+  estimatedMins Int      @default(10)
+  rewardXp      Int      @default(40)
+  rewardGold    Int      @default(15)
+  contentBlocks Json
+  mapPosX       Float    @default(20)
+  mapPosY       Float    @default(50)
+
+  chapter   Chapter            @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  questions Question[]
+  progress  LearningProgress[]
+
+  @@index([chapterId, orderIndex])
+}
+
+// ==================== PRACTICE & QUESTION BANK ====================
+
+model Question {
+  id            String       @id @default(cuid())
+  lessonId      String
+  topicTag      String
+  type          QuestionType
+  difficulty    Int          @default(2)
+  promptMd      String
+  mediaUrl      String?
+  optionsJson   Json?
+  correctAnswer Json
+  explanationMd String
+  hintMd        String?
+  isCheckpoint  Boolean      @default(false)
+  isActive      Boolean      @default(true)
+
+  lesson   Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  attempts PracticeAttempt[]
+
+  @@index([lessonId, difficulty, isActive])
+  @@index([topicTag])
+}
+
+model LearningProgress {
+  id              String    @id @default(cuid())
+  userId          String
+  lessonId        String
+  isCompleted     Boolean   @default(false)
+  completedAt     DateTime?
+  masteryScore    Float     @default(0)
+  questionsSolved Int       @default(0)
+  questionsRight  Int       @default(0)
+  updatedAt       DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+}
+
+model PracticeAttempt {
+  id           String   @id @default(cuid())
+  userId       String
+  questionId   String
+  submittedAns Json
+  isCorrect    Boolean
+  timeSpentMs  Int
+  source       String
+  createdAt    DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([userId, questionId, createdAt])
+}
+
+// ==================== COMBAT & BOSS ====================
+
+model Boss {
+  id              String   @id @default(cuid())
+  chapterId       String
+  code            String   @unique
+  name            String
+  title           String
+  type            BossType
+  spriteId        String
+  maxHp           Int
+  baseAtk         Int
+  shieldThreshold Float    @default(0.4)
+  shieldHitsReq   Int      @default(2)
+  rewardXp        Int
+  rewardGold      Int
+  unlockRuleJson  Json
+  mapPosX         Float    @default(80)
+  mapPosY         Float    @default(50)
+
+  chapter  Chapter         @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  sessions BattleSession[]
+}
+
+model BattleSession {
+  id                  String       @id @default(cuid())
+  userId              String
+  bossId              String
+  status              BattleStatus @default(IN_PROGRESS)
+  playerHp            Int
+  playerMaxHp         Int
+  playerFocus         Int          @default(0)
+  comboCount          Int          @default(0)
+  aegisActive         Boolean      @default(false)
+  potionsUsed         Int          @default(0)
+  oracleUsed          Int          @default(0)
+  bossHp              Int
+  bossMaxHp           Int
+  bossShieldRemaining Int          @default(0)
+  bossStunned         Boolean      @default(false)
+  turnCount           Int          @default(0)
+  currentQuestionId   String?
+  askedQuestionIds    String[]
+  weakTopicTags       String[]
+  rank                String?
+  startedAt           DateTime     @default(now())
+  endedAt             DateTime?
+
+  user  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boss  Boss         @relation(fields: [bossId], references: [id])
+  turns BattleTurn[]
+
+  @@index([userId, bossId, status])
+}
+
+model BattleTurn {
+  id              String   @id @default(cuid())
+  battleSessionId String
+  turnNumber      Int
+  action          String
+  questionId      String?
+  isCorrect       Boolean?
+  damageToBoss    Int      @default(0)
+  damageToPlayer  Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  session BattleSession @relation(fields: [battleSessionId], references: [id], onDelete: Cascade)
+
+  @@index([battleSessionId, turnNumber])
+}
+
+// ==================== QUEST, REWARD & LEDGER ====================
+
+model Quest {
+  id             String    @id @default(cuid())
+  code           String    @unique
+  type           QuestType
+  title          String
+  description    String
+  conditionJson  Json
+  rewardXp       Int
+  rewardGold     Int
+  rewardItemCode String?
+  orderIndex     Int       @default(0)
+  isActive       Boolean   @default(true)
+
+  userQuests UserQuest[]
+}
+
+model UserQuest {
+  id           String      @id @default(cuid())
+  userId       String
+  questId      String
+  status       QuestStatus @default(ACTIVE)
+  currentCount Int         @default(0)
+  targetCount  Int
+  assignedDate String
+  completedAt  DateTime?
+  claimedAt    DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quest Quest @relation(fields: [questId], references: [id])
+
+  @@unique([userId, questId, assignedDate])
+  @@index([userId, status])
+}
+
+model XPTransaction {
+  id             String   @id @default(cuid())
+  userId         String
+  amount         Int
+  sourceType     String
+  sourceId       String
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model CurrencyTransaction {
+  id             String   @id @default(cuid())
+  userId         String
+  delta          Int
+  balanceAfter   Int
+  sourceType     String
+  sourceId       String
+  idempotencyKey String   @unique
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Achievement {
+  id            String  @id @default(cuid())
+  code          String  @unique
+  title         String
+  description   String
+  icon          String
+  conditionJson Json
+  rewardTitle   String?
+
+  unlocks UserAchievement[]
+}
+
+model UserAchievement {
+  id            String   @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime @default(now())
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id])
+
+  @@unique([userId, achievementId])
+}
+
+// ==================== AI TUTOR (AURA) ====================
+
+model TutorConversation {
+  id          String   @id @default(cuid())
+  userId      String
+  contextType String
+  contextId   String?
+  title       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages TutorMessage[]
+
+  @@index([userId, updatedAt])
+}
+
+model TutorMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String
+  contentMd      String
+  tokensUsed     Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  conversation TutorConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
