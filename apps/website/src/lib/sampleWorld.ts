@@ -1,7 +1,6 @@
 import {
   BossSummary,
   BossType,
-  CharacterProfile,
   InventoryItem,
   ItemType,
   LessonBlock,
@@ -13,22 +12,6 @@ import {
   QuestionType,
   WorldRealmSummary,
 } from '@studyverse/shared';
-
-export const INITIAL_CHARACTER: CharacterProfile = {
-  id: 'char_demo_01',
-  displayName: 'Minh Khoa',
-  avatarId: 'scholar_arcane',
-  equippedTitle: 'Học Giả Khởi Hành',
-  gradeLevel: 10,
-  textbookSlug: 'kntt',
-  level: 2,
-  currentXp: 65,
-  totalXp: 165,
-  gold: 120,
-  maxHp: 108,
-  baseAtk: 22,
-  streakDays: 3,
-};
 
 export const INITIAL_INVENTORY: InventoryItem[] = [
   {

@@ -10,9 +10,11 @@ import {
   ScrollText,
   Settings2,
   Shield,
+  ShieldAlert,
   ShoppingBag,
   Sparkles,
   Swords,
+  Trash2,
   Zap,
 } from 'lucide-react';
 import { QuestStatus, xpRequiredForLevel } from '@studyverse/shared';
@@ -26,11 +28,22 @@ const TEXTBOOK_NAMES: Record<string, string> = {
 };
 
 export function CitadelDashboardView() {
-  const { character, inventory, quests, lessonCompleted, bossDefeated, buyItem, claimQuest } =
-    useGameStore();
+  const {
+    character,
+    userRole,
+    accounts,
+    inventory,
+    quests,
+    lessonCompleted,
+    bossDefeated,
+    buyItem,
+    claimQuest,
+    deleteStudentAccount,
+  } = useGameStore();
   const nextXp = xpRequiredForLevel(character.level);
   const completedQuestsCount = quests.filter((q) => q.status === QuestStatus.CLAIMED).length;
   const overallMastery = Math.min(100, 32 + (lessonCompleted ? 25 : 0) + (bossDefeated ? 30 : 0));
+  const studentAccounts = Object.values(accounts).filter((acc) => acc.role !== 'ADMIN');
 
   return (
     <div className="space-y-6">
@@ -43,6 +56,12 @@ export function CitadelDashboardView() {
                 <Sparkles className="h-3.5 w-3.5" />
                 Nexus Citadel • RPG Dashboard
               </span>
+              {userRole === 'ADMIN' && (
+                <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-xs font-extrabold text-rose-200">
+                  <ShieldAlert className="h-3.5 w-3.5" />
+                  QUẢN TRỊ VIÊN (ADMIN)
+                </span>
+              )}
               <Link
                 href="/onboarding"
                 className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
@@ -275,6 +294,57 @@ export function CitadelDashboardView() {
           </div>
         </section>
       </div>
+
+      {/* Admin Control Panel (Only visible for ADMIN role) */}
+      {userRole === 'ADMIN' && (
+        <section className="arcane-panel rounded-3xl border-rose-400/30 p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-rose-300" />
+              <h2 className="font-display text-lg font-bold text-white">
+                Bảng Quản trị Tài khoản (Chỉ hiển thị cho Admin)
+              </h2>
+            </div>
+            <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200">
+              {studentAccounts.length} tài khoản học sinh đã đăng ký trên trình duyệt này
+            </span>
+          </div>
+
+          {studentAccounts.length === 0 ? (
+            <p className="rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">
+              Chưa có tài khoản học sinh nào được đăng ký. Khi có người đăng ký tại <code>/register</code>,
+              danh sách nhân vật sẽ hiển thị tại đây.
+            </p>
+          ) : (
+            <div className="grid gap-3 md:grid-cols-2">
+              {studentAccounts.map((acc) => (
+                <div
+                  key={acc.email}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4"
+                >
+                  <div>
+                    <div className="text-sm font-bold text-white">
+                      {acc.character.displayName || '(Chưa đặt tên nhân vật)'}
+                    </div>
+                    <div className="text-xs text-slate-400">
+                      {acc.email} • Lv.{acc.character.level} • Lớp {acc.character.gradeLevel} •{' '}
+                      {acc.character.gold}G
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => deleteStudentAccount(acc.email)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-400/35 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Xóa
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

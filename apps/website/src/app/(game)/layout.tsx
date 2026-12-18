@@ -1,16 +1,9 @@
-import { GameHud } from '@/components/GameHud';
-import { AuraDrawer } from '@/features/ai-tutor/AuraDrawer';
+import { GameAuthGuard } from '@/features/auth/GameAuthGuard';
 
 export default function GameShellLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
-    <div className="min-h-screen">
-      <GameHud />
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">{children}</main>
-      <AuraDrawer />
-    </div>
-  );
+  return <GameAuthGuard>{children}</GameAuthGuard>;
 }

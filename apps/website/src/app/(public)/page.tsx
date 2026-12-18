@@ -111,25 +111,18 @@ export default function LandingPage() {
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
-                href="/login"
+                href="/register"
                 className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
               >
-                Đăng nhập & Vào Dashboard
+                Tạo tài khoản Học giả
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/battle"
-                className="inline-flex items-center gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-5 py-3.5 text-sm font-bold text-rose-200 transition hover:bg-rose-500/25"
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25"
               >
-                <Swords className="h-4 w-4" />
-                Chơi thử Boss Battle ngay
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3.5 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
-              >
-                <Compass className="h-4 w-4 text-cyan-300" />
-                Mở Dashboard Demo
+                <Compass className="h-4 w-4" />
+                Đăng nhập
               </Link>
             </div>
           </div>

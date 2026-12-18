@@ -12,37 +12,33 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
-  const { loginDemo, registerDemo } = useGameStore();
-  const [email, setEmail] = useState(mode === 'login' ? 'scholar@studyverse.vn' : '');
-  const [password, setPassword] = useState(mode === 'login' ? '••••••••' : '');
+  const { loginAccount, registerAccount } = useGameStore();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const isLogin = mode === 'login';
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
-      setError('Vui lòng nhập địa chỉ email hợp lệ.');
+
+    if (!isLogin && password !== confirmPassword) {
+      setError('Mật khẩu nhập lại chưa khớp.');
       return;
     }
-    if (password.trim().length < 6) {
-      setError('Mật khẩu cần tối thiểu 6 ký tự.');
+
+    const result = isLogin
+      ? loginAccount(email, password)
+      : registerAccount(email, password);
+
+    if (!result.ok) {
+      setError(result.error ?? 'Không thể xác thực tài khoản.');
       return;
     }
+
     setError(null);
-
-    if (isLogin) {
-      loginDemo(email);
-      router.push('/dashboard');
-    } else {
-      registerDemo(email);
-      router.push('/onboarding');
-    }
-  };
-
-  const handleQuickDemo = () => {
-    loginDemo('scholar@studyverse.vn');
-    router.push('/dashboard');
+    router.push(result.needsOnboarding ? '/onboarding' : '/dashboard');
   };
 
   return (
@@ -63,12 +59,12 @@ export function AuthForm({ mode }: AuthFormProps) {
             Cổng vào Thế giới Aetheria
           </span>
           <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
-            {isLogin ? 'Đăng nhập Học giả' : 'Tạo tài khoản Học giả'}
+            {isLogin ? 'Đăng nhập Học giả' : 'Tạo tài khoản Học giả mới'}
           </h1>
           <p className="mt-1.5 text-xs text-slate-400">
             {isLogin
-              ? 'Tiếp tục hành trình chinh phục tri thức và Boss Battle.'
-              : 'Khởi tạo tài khoản mới và tạo nhân vật Arcane Scholar của riêng bạn.'}
+              ? 'Nhập email và mật khẩu tài khoản của bạn để tiếp tục hành trình.'
+              : 'Tài khoản mới bắt đầu từ Level 1 — bạn sẽ tự đặt tên nhân vật ở bước tiếp theo.'}
           </p>
         </div>
 
@@ -81,7 +77,8 @@ export function AuthForm({ mode }: AuthFormProps) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="hocsinh@studyverse.vn"
+                placeholder="ban@email.com"
+                autoComplete="email"
                 className="w-full rounded-xl border border-white/15 bg-slate-950/75 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
               />
             </div>
@@ -96,10 +93,30 @@ export function AuthForm({ mode }: AuthFormProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Tối thiểu 6 ký tự"
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
                 className="w-full rounded-xl border border-white/15 bg-slate-950/75 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
               />
             </div>
           </div>
+
+          {!isLogin && (
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                Nhập lại mật khẩu
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Nhập lại mật khẩu"
+                  autoComplete="new-password"
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/75 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
 
           {error && (
             <div className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-200">
@@ -113,32 +130,17 @@ export function AuthForm({ mode }: AuthFormProps) {
           >
             {isLogin ? (
               <>
-                Vào Dashboard
+                Đăng nhập
                 <ArrowRight className="h-4 w-4" />
               </>
             ) : (
               <>
                 <UserPlus className="h-4 w-4" />
-                Đăng ký & Tạo Nhân vật
+                Tạo tài khoản & Đặt tên Nhân vật
               </>
             )}
           </button>
         </form>
-
-        <div className="my-5 flex items-center gap-3 text-[11px] text-slate-500">
-          <div className="h-px flex-1 bg-white/10" />
-          <span>HOẶC DÙNG NHANH DEMO</span>
-          <div className="h-px flex-1 bg-white/10" />
-        </div>
-
-        <button
-          type="button"
-          onClick={handleQuickDemo}
-          className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/35 bg-cyan-400/10 py-2.5 text-xs font-bold text-cyan-200 transition hover:bg-cyan-400/20"
-        >
-          <Sparkles className="h-4 w-4" />
-          Đăng nhập nhanh tài khoản mẫu (Minh Khoa • Lv.2)
-        </button>
 
         <div className="mt-6 text-center text-xs text-slate-400">
           {isLogin ? (

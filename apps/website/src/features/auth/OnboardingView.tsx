@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, BookOpen, Shield, Sparkles, Swords, Wand2 } from 'lucide-react';
 import { useGameStore } from '@/stores/gameStore';
@@ -20,16 +20,30 @@ const TEXTBOOKS = [
 
 export function OnboardingView() {
   const router = useRouter();
-  const { character, setupCharacter } = useGameStore();
-  const [displayName, setDisplayName] = useState(character.displayName);
-  const [avatarId, setAvatarId] = useState<string>(AVATAR_PRESETS[0].id);
-  const [gradeLevel, setGradeLevel] = useState<10 | 11 | 12>(10);
-  const [textbookSlug, setTextbookSlug] = useState<'kntt' | 'ctst' | 'cd'>('kntt');
+  const { userEmail, hasCharacter, character, setupCharacter } = useGameStore();
+  const [displayName, setDisplayName] = useState(hasCharacter ? character.displayName : '');
+  const [avatarId, setAvatarId] = useState<string>(character.avatarId || AVATAR_PRESETS[0].id);
+  const [gradeLevel, setGradeLevel] = useState<10 | 11 | 12>(character.gradeLevel);
+  const [textbookSlug, setTextbookSlug] = useState<'kntt' | 'ctst' | 'cd'>(character.textbookSlug);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDisplayName(hasCharacter ? character.displayName : '');
+    setAvatarId(character.avatarId || AVATAR_PRESETS[0].id);
+    setGradeLevel(character.gradeLevel);
+    setTextbookSlug(character.textbookSlug);
+  }, [hasCharacter, character.displayName, character.avatarId, character.gradeLevel, character.textbookSlug]);
 
   const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
+    if (displayName.trim().length < 2) {
+      setError('Vui lòng nhập tên nhân vật (tối thiểu 2 ký tự).');
+      return;
+    }
+
+    setError(null);
     setupCharacter({
-      displayName: displayName.trim() || 'Học Giả Aetheria',
+      displayName: displayName.trim(),
       avatarId,
       gradeLevel,
       textbookSlug,
@@ -41,33 +55,40 @@ export function OnboardingView() {
     <div className="mx-auto max-w-3xl">
       <form onSubmit={handleConfirm} className="arcane-panel arcane-glow rounded-3xl p-6 sm:p-8">
         <div className="mb-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-200 ring-1 ring-violet-400/35">
-            <Sparkles className="h-3.5 w-3.5" />
-            Onboarding • Khởi tạo Nhân vật RPG
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-200 ring-1 ring-violet-400/35">
+              <Sparkles className="h-3.5 w-3.5" />
+              Onboarding • Khởi tạo Nhân vật RPG
+            </span>
+            {userEmail && (
+              <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
+                Tài khoản: <strong className="text-cyan-300">{userEmail}</strong>
+              </span>
+            )}
+          </div>
           <h1 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
-            Định danh Arcane Scholar của bạn
+            {hasCharacter ? 'Chỉnh sửa Hồ sơ Arcane Scholar' : 'Định danh Arcane Scholar của bạn'}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Bạn có thể đổi Lớp học và Bộ sách giáo khoa bất cứ lúc nào trong Hồ sơ.
+            {hasCharacter
+              ? 'Cập nhật tên nhân vật, hình tượng, khối lớp hoặc bộ sách giáo khoa của bạn.'
+              : 'Nhân vật mới sẽ bắt đầu từ Level 1 (100 HP • 20 ATK • 100 Gold).'}
           </p>
         </div>
 
         <div className="space-y-6">
-          {/* Character Name */}
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-300">
-              1. Tên nhân vật
+              1. Tên nhân vật <span className="text-rose-400">*</span>
             </label>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Ví dụ: Minh Khoa, Thảo Vy..."
-              className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-4 py-3 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              placeholder="Nhập tên nhân vật của bạn (VD: Gia Huy, Thảo Vy...)"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
             />
           </div>
 
-          {/* Avatar Presets */}
           <div>
             <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">
               2. Chọn Hình tượng Học giả
@@ -100,7 +121,6 @@ export function OnboardingView() {
             </div>
           </div>
 
-          {/* Grade & Textbook */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">
@@ -143,11 +163,17 @@ export function OnboardingView() {
           </div>
         </div>
 
+        {error && (
+          <div className="mt-4 rounded-xl border border-rose-400/35 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+            {error}
+          </div>
+        )}
+
         <button
           type="submit"
           className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
         >
-          Khởi hành tới Nexus Citadel Dashboard
+          {hasCharacter ? 'Lưu thay đổi & Quay lại Dashboard' : 'Khởi hành tới Nexus Citadel Dashboard'}
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>

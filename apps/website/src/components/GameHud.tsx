@@ -28,7 +28,7 @@ const NAV_ITEMS = [
 export function GameHud() {
   const pathname = usePathname();
   const router = useRouter();
-  const { character, quests, openAura, logout, lastToast, clearToast } = useGameStore();
+  const { character, userRole, quests, openAura, logout, lastToast, clearToast } = useGameStore();
   const nextXp = xpRequiredForLevel(character.level);
   const xpPct = Math.min(100, Math.round((character.currentXp / nextXp) * 100));
   const claimableCount = quests.filter((q) => q.status === QuestStatus.COMPLETED).length;
@@ -56,7 +56,14 @@ export function GameHud() {
               </div>
               <div className="w-36">
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-semibold text-slate-200">{character.displayName}</span>
+                  <span className="flex items-center gap-1.5 font-semibold text-slate-200">
+                    {character.displayName}
+                    {userRole === 'ADMIN' && (
+                      <span className="rounded bg-rose-500/25 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-200 ring-1 ring-rose-400/40">
+                        ADMIN
+                      </span>
+                    )}
+                  </span>
                   <span className="font-mono-num text-violet-300">
                     {character.currentXp}/{nextXp} XP
                   </span>
