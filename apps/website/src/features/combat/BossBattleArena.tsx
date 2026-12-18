@@ -1,11 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
+  Award,
   Bot,
   Flame,
   Heart,
+  Infinity as InfinityIcon,
+  LogOut,
   RotateCcw,
   Shield,
   ShieldAlert,
@@ -16,20 +20,28 @@ import {
 } from 'lucide-react';
 import {
   ACTION_CONFIG,
+  BadgeItem,
   BattleAction,
   BattleStatus,
+  BossType,
   MAX_FOCUS,
   calculateCombatDamage,
 } from '@studyverse/shared';
 import { MathText } from '@/components/MathText';
 import { StatBar } from '@/components/StatBar';
-import { SAMPLE_BATTLE_QUESTIONS, SAMPLE_BOSS } from '@/lib/sampleWorld';
+import {
+  MATH_ENCOUNTERS_BY_GRADE,
+  MATH_QUESTIONS_BY_GRADE,
+  findEncounterById,
+} from '@/lib/worldDimensions';
 import { useGameStore } from '@/stores/gameStore';
 
 interface CombatSnapshot {
   status: BattleStatus;
   playerHp: number;
   bossHp: number;
+  bossMaxHp: number;
+  bossAtk: number;
   focus: number;
   combo: number;
   aegisActive: boolean;
@@ -38,50 +50,133 @@ interface CombatSnapshot {
   shieldTriggered: boolean;
   bossStunned: boolean;
   questionIndex: number;
+  waveNumber: number;
+  wavesCleared: number;
   weakTopics: string[];
   logs: string[];
   lastExplanation: string | null;
+  unlockedBadge: BadgeItem | null;
+  victoryRewards: { xp: number; gold: number; isFirstClear: boolean } | null;
 }
 
-function createInitialCombat(playerMaxHp: number): CombatSnapshot {
+function buildEndlessEnemyStats(wave: number) {
   return {
-    status: BattleStatus.IN_PROGRESS,
-    playerHp: playerMaxHp,
-    bossHp: SAMPLE_BOSS.maxHp,
-    focus: 1,
-    combo: 0,
-    aegisActive: false,
-    potionsUsed: 0,
-    shieldRemaining: 0,
-    shieldTriggered: false,
-    bossStunned: false,
-    questionIndex: 0,
-    weakTopics: [],
-    logs: [
-      `Trận đấu bắt đầu! ${SAMPLE_BOSS.name} xuất hiện với ${SAMPLE_BOSS.maxHp} HP.`,
-      'Mẹo chiến thuật: Tích 2 Focus bằng Strike để tung Overdrive phá Khiên Hỗn Loạn!',
-    ],
-    lastExplanation: null,
+    name: `Dị Thường Vô Tận — Wave ${wave}`,
+    maxHp: 85 + (wave - 1) * 20,
+    baseAtk: 18 + Math.min(18, (wave - 1) * 2),
   };
 }
 
 export function BossBattleArena() {
-  const { character, inventory, consumeItem, recordBossVictory, openAura } = useGameStore();
-  const [battle, setBattle] = useState<CombatSnapshot>(() =>
-    createInitialCombat(character.maxHp),
-  );
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const {
+    character,
+    inventory,
+    consumeItem,
+    recordEncounterVictory,
+    recordEndlessWave,
+    openAura,
+  } = useGameStore();
+
+  const rawGrade = Number(searchParams.get('grade'));
+  const grade: 10 | 11 | 12 =
+    rawGrade === 10 || rawGrade === 11 || rawGrade === 12
+      ? rawGrade
+      : character.gradeLevel;
+  const isEndless = searchParams.get('mode') === 'endless';
+  const encounterParam = searchParams.get('encounter');
+
+  const encounter = useMemo(() => {
+    if (encounterParam) return findEncounterById(encounterParam);
+    return MATH_ENCOUNTERS_BY_GRADE[grade][1]; // Mặc định SS1 Giữa Kì 1 của lớp đó
+  }, [encounterParam, grade]);
+
+  const questionBank = MATH_QUESTIONS_BY_GRADE[isEndless ? grade : encounter.gradeLevel];
+
+  const createFreshSnapshot = (): CombatSnapshot => {
+    if (isEndless) {
+      const w1 = buildEndlessEnemyStats(1);
+      return {
+        status: BattleStatus.IN_PROGRESS,
+        playerHp: character.maxHp,
+        bossHp: w1.maxHp,
+        bossMaxHp: w1.maxHp,
+        bossAtk: w1.baseAtk,
+        focus: 1,
+        combo: 0,
+        aegisActive: false,
+        potionsUsed: 0,
+        shieldRemaining: 0,
+        shieldTriggered: false,
+        bossStunned: false,
+        questionIndex: 0,
+        waveNumber: 1,
+        wavesCleared: 0,
+        weakTopics: [],
+        logs: [
+          `Chế độ ENDLESS Toán ${grade} bắt đầu! Vượt từng Wave để ôn tập vĩnh viễn và tích lũy XP/Gold.`,
+          'Đạt Wave 3+ để mở khóa Huy hiệu Học Giả Bất Tận!',
+        ],
+        lastExplanation: null,
+        unlockedBadge: null,
+        victoryRewards: null,
+      };
+    }
+
+    return {
+      status: BattleStatus.IN_PROGRESS,
+      playerHp: character.maxHp,
+      bossHp: encounter.maxHp,
+      bossMaxHp: encounter.maxHp,
+      bossAtk: encounter.baseAtk,
+      focus: 1,
+      combo: 0,
+      aegisActive: false,
+      potionsUsed: 0,
+      shieldRemaining: 0,
+      shieldTriggered: false,
+      bossStunned: false,
+      questionIndex: 0,
+      waveNumber: 1,
+      wavesCleared: 0,
+      weakTopics: [],
+      logs: [
+        `[${encounter.seasonLabel}] ${encounter.name} xuất hiện (${encounter.maxHp} HP) — Chuyên đề: ${encounter.curriculumFocus}.`,
+        `Đánh bại để nhận Huy hiệu: ${encounter.rewardBadge.name}!`,
+      ],
+      lastExplanation: null,
+      unlockedBadge: null,
+      victoryRewards: null,
+    };
+  };
+
+  const [battle, setBattle] = useState<CombatSnapshot>(createFreshSnapshot);
   const [selectedAction, setSelectedAction] = useState<BattleAction>(BattleAction.STRIKE);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
 
-  const currentQuestion =
-    SAMPLE_BATTLE_QUESTIONS[battle.questionIndex % SAMPLE_BATTLE_QUESTIONS.length];
+  useEffect(() => {
+    setBattle(createFreshSnapshot());
+    setSelectedAction(BattleAction.STRIKE);
+    setSelectedOption(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEndless, encounter.id, grade]);
 
+  const currentQuestion = questionBank[battle.questionIndex % questionBank.length];
   const potionQty = inventory.find((i) => i.code === 'hp_potion')?.quantity ?? 0;
   const aegisQty = inventory.find((i) => i.code === 'aegis_scroll')?.quantity ?? 0;
   const oracleQty = inventory.find((i) => i.code === 'oracle_crystal')?.quantity ?? 0;
 
+  const bossDisplayName = isEndless
+    ? `Dị Thường Vô Tận — Wave ${battle.waveNumber}`
+    : encounter.name;
+  const bossSubtitle = isEndless
+    ? `ENDLESS MODE • Toán Lớp ${grade} (Ôn vĩnh viễn)`
+    : `${encounter.seasonLabel} • Toán Lớp ${encounter.gradeLevel}`;
+
   const handleUsePotion = () => {
-    if (battle.status !== BattleStatus.IN_PROGRESS || battle.potionsUsed >= 2) return;
+    if (battle.status !== BattleStatus.IN_PROGRESS) return;
+    if (!isEndless && battle.potionsUsed >= 2) return;
     if (!consumeItem('hp_potion')) return;
     const heal = Math.round(character.maxHp * 0.35);
     setBattle((prev) => ({
@@ -98,20 +193,14 @@ export function BossBattleArena() {
     setBattle((prev) => ({
       ...prev,
       aegisActive: true,
-      logs: ['Kích hoạt Aegis Scroll: chặn 1 đòn phản công nếu trả lời sai!', ...prev.logs].slice(
-        0,
-        6,
-      ),
+      logs: ['Kích hoạt Aegis Scroll: chặn 1 đòn phản công và giữ Combo!', ...prev.logs].slice(0, 6),
     }));
   };
 
   const handleUseOracle = () => {
     if (battle.status !== BattleStatus.IN_PROGRESS) return;
     if (!consumeItem('oracle_crystal')) return;
-    openAura(
-      `Boss Battle (Active) • ${SAMPLE_BOSS.name}`,
-      currentQuestion.hint,
-    );
+    openAura(`Battle (Active) • ${bossDisplayName}`, currentQuestion.hint);
   };
 
   const handleExecuteTurn = () => {
@@ -122,6 +211,8 @@ export function BossBattleArena() {
     const isCorrect = selectedOption === currentQuestion.correctOptionId;
     let nextFocus = Math.max(0, battle.focus - cfg.focusCost);
     let nextBossHp = battle.bossHp;
+    let nextBossMaxHp = battle.bossMaxHp;
+    let nextBossAtk = battle.bossAtk;
     let nextPlayerHp = battle.playerHp;
     let nextCombo = battle.combo;
     let nextAegis = battle.aegisActive;
@@ -129,6 +220,10 @@ export function BossBattleArena() {
     let nextShieldTriggered = battle.shieldTriggered;
     let nextStunned = false;
     let nextStatus: BattleStatus = BattleStatus.IN_PROGRESS;
+    let nextWaveNumber = battle.waveNumber;
+    let nextWavesCleared = battle.wavesCleared;
+    let unlockedBadge = battle.unlockedBadge;
+    let victoryRewards = battle.victoryRewards;
     const nextWeak = [...battle.weakTopics];
     let logLine = '';
 
@@ -143,6 +238,7 @@ export function BossBattleArena() {
         bossHasShield: hadShield,
         bossStunned: wasStunned,
       });
+
       nextBossHp = Math.max(0, battle.bossHp - dmg);
       nextCombo += 1;
       nextFocus = Math.min(MAX_FOCUS, nextFocus + cfg.focusGainOnHit);
@@ -152,24 +248,56 @@ export function BossBattleArena() {
         nextShield = Math.max(0, nextShield - breakPower);
         if (nextShield === 0 && nextBossHp > 0) {
           nextStunned = true;
-          logLine = `VỠ KHIÊN! ${cfg.label} gây ${dmg} DMG — Boss bị choáng 1 lượt (lượt tới x1.5 DMG)!`;
+          logLine = `VỠ KHIÊN! ${cfg.label} gây ${dmg} DMG — Boss bị choáng 1 lượt (lượt sau x1.5 DMG)!`;
         }
       }
 
       if (
+        !isEndless &&
         !nextShieldTriggered &&
         nextBossHp > 0 &&
-        nextBossHp / SAMPLE_BOSS.maxHp <= SAMPLE_BOSS.shieldThreshold
+        nextBossHp / nextBossMaxHp <= encounter.shieldThreshold
       ) {
         nextShieldTriggered = true;
-        nextShield = SAMPLE_BOSS.shieldHitsReq;
-        logLine = `${cfg.label} gây ${dmg} DMG! Boss dựng KHIÊN HỖN LOẠN (${nextShield} lớp) — Hãy dùng OVERDRIVE!`;
+        nextShield = encounter.shieldHitsReq;
+        logLine = `${cfg.label} gây ${dmg} DMG! Boss kích hoạt KHIÊN HỖN LOẠN (${nextShield} lớp) — Hãy dùng OVERDRIVE!`;
       }
 
       if (nextBossHp <= 0) {
-        nextStatus = BattleStatus.VICTORY;
-        logLine = `CHIẾN THẮNG! Đòn ${cfg.label} gây ${dmg} DMG và thanh tẩy ${SAMPLE_BOSS.name}!`;
-        recordBossVictory(SAMPLE_BOSS.rewardXp, SAMPLE_BOSS.rewardGold);
+        if (isEndless) {
+          nextWavesCleared = battle.wavesCleared + 1;
+          nextWaveNumber = battle.waveNumber + 1;
+          const nextEnemy = buildEndlessEnemyStats(nextWaveNumber);
+          const waveHeal = Math.round(character.maxHp * 0.25);
+          nextPlayerHp = Math.min(character.maxHp, battle.playerHp + waveHeal);
+          nextBossHp = nextEnemy.maxHp;
+          nextBossMaxHp = nextEnemy.maxHp;
+          nextBossAtk = nextEnemy.baseAtk;
+          nextShield = nextWaveNumber % 3 === 0 ? 1 : 0;
+          nextShieldTriggered = false;
+
+          const waveRes = recordEndlessWave({ grade, waveCleared: nextWavesCleared });
+          if (waveRes.badgeUnlocked) {
+            unlockedBadge = waveRes.badgeUnlocked;
+          }
+          logLine = `VƯỢT WAVE ${nextWavesCleared}! Hồi +${waveHeal} HP, nhận +35 XP & +20G → Sang Wave ${nextWaveNumber}!`;
+        } else {
+          nextStatus = BattleStatus.VICTORY;
+          const res = recordEncounterVictory({
+            encounterId: encounter.id,
+            bossType: encounter.type,
+            xp: encounter.rewardXp,
+            gold: encounter.rewardGold,
+            badge: encounter.rewardBadge,
+          });
+          victoryRewards = {
+            xp: res.xpGranted,
+            gold: res.goldGranted,
+            isFirstClear: res.isFirstClear,
+          };
+          unlockedBadge = encounter.rewardBadge;
+          logLine = `CHIẾN THẮNG! Hạ gục ${encounter.name} và nhận Huy hiệu "${encounter.rewardBadge.name}"!`;
+        }
       } else if (!logLine) {
         logLine = `Chính xác! ${cfg.label} gây ${dmg} DMG (Combo x${nextCombo}).`;
       }
@@ -177,6 +305,7 @@ export function BossBattleArena() {
       if (!nextWeak.includes(currentQuestion.topicTag)) {
         nextWeak.push(currentQuestion.topicTag);
       }
+
       if (nextAegis) {
         nextAegis = false;
         logLine = 'Aegis Scroll chặn toàn bộ sát thương và bảo toàn chuỗi Combo!';
@@ -184,15 +313,17 @@ export function BossBattleArena() {
         nextCombo = 0;
         const incoming = wasStunned
           ? 0
-          : Math.round(SAMPLE_BOSS.baseAtk * cfg.incomingDamageMultiplierOnMiss);
+          : Math.round(nextBossAtk * cfg.incomingDamageMultiplierOnMiss);
         nextPlayerHp = Math.max(0, battle.playerHp - incoming);
         if (nextPlayerHp <= 0) {
           nextStatus = BattleStatus.DEFEAT;
-          logLine = `Bạn chịu ${incoming} DMG và gục ngã. Xem Weakness Report (Không mất XP/Gold)!`;
+          logLine = isEndless
+            ? `Dừng bước ở Wave ${battle.waveNumber} (Đã vượt ${battle.wavesCleared} Wave). Xem Weakness Report!`
+            : `Bạn chịu ${incoming} DMG và gục ngã. Xem Weakness Report (Không mất XP/Gold)!`;
         } else if (wasStunned) {
           logLine = 'Sai đáp án nhưng Boss đang choáng nên không thể phản công!';
         } else {
-          logLine = `Chưa chính xác! Boss phản công gây ${incoming} sát thương.`;
+          logLine = `Chưa chính xác! Đối thủ phản công gây ${incoming} sát thương.`;
         }
       }
     }
@@ -201,6 +332,8 @@ export function BossBattleArena() {
       status: nextStatus,
       playerHp: nextPlayerHp,
       bossHp: nextBossHp,
+      bossMaxHp: nextBossMaxHp,
+      bossAtk: nextBossAtk,
       focus: nextFocus,
       combo: nextCombo,
       aegisActive: nextAegis,
@@ -209,9 +342,13 @@ export function BossBattleArena() {
       shieldTriggered: nextShieldTriggered,
       bossStunned: nextStunned,
       questionIndex: battle.questionIndex + 1,
+      waveNumber: nextWaveNumber,
+      wavesCleared: nextWavesCleared,
       weakTopics: nextWeak,
       logs: [logLine, ...battle.logs].slice(0, 6),
       lastExplanation: `${isCorrect ? 'Đúng' : 'Sai'} — ${currentQuestion.explanation}`,
+      unlockedBadge,
+      victoryRewards,
     });
 
     setSelectedOption(null);
@@ -221,13 +358,76 @@ export function BossBattleArena() {
   };
 
   const handleRestart = () => {
-    setBattle(createInitialCombat(character.maxHp));
+    setBattle(createFreshSnapshot());
     setSelectedAction(BattleAction.STRIKE);
     setSelectedOption(null);
   };
 
   return (
     <div className="space-y-5">
+      {/* Quick Encounter / Season / Endless Switcher */}
+      <div className="arcane-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {([10, 11, 12] as const).map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() =>
+                router.push(
+                  isEndless
+                    ? `/battle?grade=${g}&mode=endless`
+                    : `/battle?grade=${g}&encounter=math${g}_ss1`,
+                )
+              }
+              className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                grade === g
+                  ? 'bg-violet-600 text-white'
+                  : 'bg-white/5 text-slate-300 hover:bg-white/10'
+              }`}
+            >
+              Toán {g}
+            </button>
+          ))}
+          <span className="mx-1 text-slate-600">|</span>
+          {MATH_ENCOUNTERS_BY_GRADE[grade].map((e) => {
+            const active = !isEndless && encounter.id === e.id;
+            return (
+              <button
+                key={e.id}
+                type="button"
+                onClick={() => router.push(`/battle?grade=${grade}&encounter=${e.id}`)}
+                className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                  active
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                {e.type === BossType.ELITE ? 'Elite' : e.seasonCode}
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => router.push(`/battle?grade=${grade}&mode=endless`)}
+            className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+              isEndless
+                ? 'bg-cyan-500 text-slate-950'
+                : 'border border-cyan-400/35 bg-cyan-400/10 text-cyan-200 hover:bg-cyan-400/20'
+            }`}
+          >
+            <InfinityIcon className="h-3.5 w-3.5" />
+            Endless
+          </button>
+        </div>
+
+        <Link
+          href="/world"
+          className="text-xs font-semibold text-cyan-300 hover:underline"
+        >
+          ← Về World Map
+        </Link>
+      </div>
+
       {/* Arena Status Header: Player vs Boss */}
       <section className="arcane-panel rounded-3xl p-5 md:p-6">
         <div className="grid gap-5 md:grid-cols-2">
@@ -282,14 +482,14 @@ export function BossBattleArena() {
             </div>
           </div>
 
-          {/* Boss Side */}
+          {/* Boss / Endless Enemy Side */}
           <div className="rounded-2xl border border-rose-400/30 bg-slate-950/65 p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-rose-300">
-                  {SAMPLE_BOSS.title}
+                  {bossSubtitle}
                 </span>
-                <h2 className="font-display text-lg font-bold text-white">{SAMPLE_BOSS.name}</h2>
+                <h2 className="font-display text-lg font-bold text-white">{bossDisplayName}</h2>
               </div>
               <div className="flex items-center gap-2">
                 {battle.shieldRemaining > 0 && (
@@ -308,18 +508,27 @@ export function BossBattleArena() {
 
             <div className="mt-3 space-y-2.5">
               <StatBar
-                label="HP Boss"
+                label={isEndless ? `HP Wave ${battle.waveNumber}` : 'HP Boss'}
                 value={battle.bossHp}
-                max={SAMPLE_BOSS.maxHp}
-                colorClass="bg-gradient-to-r from-rose-600 to-pink-400"
+                max={battle.bossMaxHp}
+                colorClass={
+                  isEndless
+                    ? 'bg-gradient-to-r from-violet-500 to-cyan-400'
+                    : 'bg-gradient-to-r from-rose-600 to-pink-400'
+                }
               />
               <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>Boss ATK: {SAMPLE_BOSS.baseAtk}</span>
-                <span>
-                  Thưởng First Clear:{' '}
-                  <strong className="text-violet-300">+{SAMPLE_BOSS.rewardXp} XP</strong> •{' '}
-                  <strong className="text-amber-300">+{SAMPLE_BOSS.rewardGold}G</strong>
-                </span>
+                <span>ATK đối thủ: {battle.bossAtk}</span>
+                {isEndless ? (
+                  <span className="font-bold text-cyan-300">
+                    Đã vượt: {battle.wavesCleared} Wave • +35 XP / Wave
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-amber-300">
+                    <Award className="h-3.5 w-3.5" />
+                    {encounter.rewardBadge.name}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -333,12 +542,12 @@ export function BossBattleArena() {
           <div className="arcane-panel arcane-glow rounded-3xl p-6">
             <div className="flex items-center justify-between gap-2">
               <span className="rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-200">
-                Thử thách #{battle.questionIndex + 1} • Mức độ {currentQuestion.difficulty}/4
+                Câu hỏi #{battle.questionIndex + 1} • Toán {isEndless ? grade : encounter.gradeLevel} • Độ khó {currentQuestion.difficulty}/4
               </span>
               <button
                 type="button"
                 onClick={() =>
-                  openAura(`Boss Battle (Active) • ${SAMPLE_BOSS.name}`, currentQuestion.hint)
+                  openAura(`Battle (Active) • ${bossDisplayName}`, currentQuestion.hint)
                 }
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
               >
@@ -434,6 +643,16 @@ export function BossBattleArena() {
                 Tung đòn {ACTION_CONFIG[selectedAction].label}
               </button>
 
+              {isEndless && (
+                <Link
+                  href="/world"
+                  className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Rút lui & Lưu kỷ lục ({battle.wavesCleared} Wave)
+                </Link>
+              )}
+
               {/* Consumables */}
               <div className="mt-4 border-t border-white/10 pt-4">
                 <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -443,7 +662,7 @@ export function BossBattleArena() {
                   <button
                     type="button"
                     onClick={handleUsePotion}
-                    disabled={potionQty <= 0 || battle.potionsUsed >= 2}
+                    disabled={potionQty <= 0 || (!isEndless && battle.potionsUsed >= 2)}
                     className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2 text-center text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-35"
                   >
                     <Heart className="mx-auto mb-1 h-4 w-4" />
@@ -495,19 +714,51 @@ export function BossBattleArena() {
                 <Trophy className="h-8 w-8" />
               </div>
               <h2 className="mt-4 font-display text-3xl font-extrabold text-white">
-                CHIẾN THẮNG • ĐÃ THANH TẨY BOSS!
+                CHIẾN THẮNG • {encounter.seasonLabel}!
               </h2>
               <p className="mt-2 text-sm text-slate-300">
-                Bạn đã hạ gục <strong className="text-white">{SAMPLE_BOSS.name}</strong> và nhận phần
-                thưởng XP + Gold trực tiếp vào tài khoản Học giả.
+                Bạn đã hạ gục <strong className="text-white">{encounter.name}</strong>
+                {battle.victoryRewards && (
+                  <>
+                    {' '}
+                    và nhận{' '}
+                    <strong className="text-violet-300">+{battle.victoryRewards.xp} XP</strong> •{' '}
+                    <strong className="text-amber-300">+{battle.victoryRewards.gold} Gold</strong>.
+                  </>
+                )}
               </p>
+
+              {battle.unlockedBadge && (
+                <div className="mx-auto mt-5 max-w-md rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-left">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-400/20 ring-1 ring-amber-300/50">
+                      <Award
+                        className="h-6 w-6"
+                        style={{ color: battle.unlockedBadge.accentHex }}
+                      />
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                        Huy hiệu Đã Nhận
+                      </div>
+                      <div className="font-display text-base font-bold text-white">
+                        {battle.unlockedBadge.name}
+                      </div>
+                      <div className="text-xs text-slate-300">
+                        {battle.unlockedBadge.description}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
-                  href="/quests"
+                  href="/world"
                   className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Nhận thưởng Quest Board
+                  Chọn Boss mùa tiếp theo
                 </Link>
                 <button
                   type="button"
@@ -522,7 +773,9 @@ export function BossBattleArena() {
           ) : (
             <>
               <h2 className="font-display text-2xl font-extrabold text-rose-300">
-                Weakness Report — Chưa hạ được Boss (Không mất XP/Gold)
+                {isEndless
+                  ? `Kết thúc Endless ở Wave ${battle.waveNumber} (Đã vượt ${battle.wavesCleared} Wave)`
+                  : 'Weakness Report — Chưa hạ được Boss (Không mất XP/Gold)'}
               </h2>
               <p className="mt-2 text-sm text-slate-300">
                 Các mảng kiến thức cần củng cố trước khi tái đấu:

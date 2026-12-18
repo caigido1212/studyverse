@@ -1,13 +1,27 @@
 'use client';
 
 import Link from 'next/link';
-import { CheckCircle2, Coins, ScrollText, Sparkles } from 'lucide-react';
+import {
+  CheckCircle2,
+  Coins,
+  RotateCcw,
+  ScrollText,
+  SkipForward,
+  Sparkles,
+  Zap,
+} from 'lucide-react';
 import { QuestStatus, QuestType } from '@studyverse/shared';
 import { StatBar } from '@/components/StatBar';
 import { useGameStore } from '@/stores/gameStore';
 
 export function QuestBoardView() {
-  const { quests, claimQuest } = useGameStore();
+  const { quests, claimQuest, skipQuest, restoreQuest } = useGameStore();
+
+  const labelForType = (type: QuestType) => {
+    if (type === QuestType.CROSS_REALM_COMBO) return 'Kết hợp Đa Vùng • Lên LV nhanh';
+    if (type === QuestType.DAILY) return 'Daily Quest';
+    return 'Main Story';
+  };
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
@@ -22,7 +36,8 @@ export function QuestBoardView() {
               Bảng Nhiệm vụ Aetheria
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Hoàn thành Lesson Codex hoặc hạ Boss để tự động nhảy tiến độ nhiệm vụ và nhận thưởng.
+              Hoàn thành Nhiệm vụ Kết hợp Đa Vùng để tăng tốc lên Level, hoặc bấm{' '}
+              <strong className="text-slate-200">Skip</strong> nếu bạn chỉ muốn đi tuyến chính.
             </p>
           </div>
           <Link
@@ -37,23 +52,43 @@ export function QuestBoardView() {
           {quests.map((quest) => {
             const isReady = quest.status === QuestStatus.COMPLETED;
             const isClaimed = quest.status === QuestStatus.CLAIMED;
+            const isSkipped = quest.status === QuestStatus.SKIPPED;
+            const isCombo = quest.type === QuestType.CROSS_REALM_COMBO;
 
             return (
               <div
                 key={quest.id}
                 className={`rounded-2xl border p-5 transition ${
-                  isReady
-                    ? 'border-amber-400/45 bg-amber-500/10'
-                    : 'border-white/10 bg-slate-950/60'
+                  isSkipped
+                    ? 'border-white/10 bg-slate-950/35 opacity-65'
+                    : isReady
+                      ? 'border-amber-400/45 bg-amber-500/10'
+                      : isCombo
+                        ? 'border-violet-400/35 bg-violet-950/20'
+                        : 'border-white/10 bg-slate-950/60'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="rounded-md bg-violet-500/20 px-2 py-0.5 text-[10px] font-bold uppercase text-violet-200">
-                        {quest.type === QuestType.DAILY ? 'Daily Quest' : 'Main Story'}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                          isCombo
+                            ? 'bg-amber-400/20 text-amber-200'
+                            : 'bg-violet-500/20 text-violet-200'
+                        }`}
+                      >
+                        {isCombo && <Zap className="h-3 w-3" />}
+                        {labelForType(quest.type)}
                       </span>
-                      <span className="font-mono-num text-[11px] text-slate-400">{quest.code}</span>
+                      {quest.linkedRealms?.map((r) => (
+                        <span
+                          key={r}
+                          className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] text-cyan-200"
+                        >
+                          {r}
+                        </span>
+                      ))}
                     </div>
                     <h2 className="mt-2 font-display text-lg font-bold text-white">
                       {quest.title}
@@ -62,7 +97,7 @@ export function QuestBoardView() {
 
                     <div className="mt-3 max-w-xs">
                       <StatBar
-                        label="Tiến độ"
+                        label={isSkipped ? 'Đã bỏ qua (Skipped)' : 'Tiến độ'}
                         value={quest.currentCount}
                         max={quest.targetCount}
                         colorClass={
@@ -84,24 +119,47 @@ export function QuestBoardView() {
                       </span>
                     </div>
 
-                    {isReady ? (
-                      <button
-                        type="button"
-                        onClick={() => claimQuest(quest.id)}
-                        className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg transition hover:bg-amber-300"
-                      >
-                        Nhận thưởng ngay
-                      </button>
-                    ) : isClaimed ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300">
-                        <CheckCircle2 className="h-4 w-4" />
-                        Đã nhận thưởng
-                      </span>
-                    ) : (
-                      <span className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-300">
-                        Đang thực hiện
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {isReady ? (
+                        <button
+                          type="button"
+                          onClick={() => claimQuest(quest.id)}
+                          className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg transition hover:bg-amber-300"
+                        >
+                          Nhận thưởng ngay
+                        </button>
+                      ) : isClaimed ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                          <CheckCircle2 className="h-4 w-4" />
+                          Đã nhận thưởng
+                        </span>
+                      ) : isSkipped ? (
+                        <button
+                          type="button"
+                          onClick={() => restoreQuest(quest.id)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" />
+                          Khôi phục
+                        </button>
+                      ) : (
+                        <>
+                          {quest.skippable && (
+                            <button
+                              type="button"
+                              onClick={() => skipQuest(quest.id)}
+                              className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
+                            >
+                              <SkipForward className="h-3.5 w-3.5" />
+                              Skip
+                            </button>
+                          )}
+                          <span className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-300">
+                            Đang thực hiện
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>

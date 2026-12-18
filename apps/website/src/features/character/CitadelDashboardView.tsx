@@ -3,10 +3,12 @@
 import Link from 'next/link';
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Coins,
   Compass,
   Heart,
+  Infinity as InfinityIcon,
   ScrollText,
   Settings2,
   Shield,
@@ -34,6 +36,8 @@ export function CitadelDashboardView() {
     accounts,
     inventory,
     quests,
+    earnedBadges,
+    bestEndlessWave,
     lessonCompleted,
     bossDefeated,
     buyItem,
@@ -170,17 +174,17 @@ export function CitadelDashboardView() {
             </Link>
 
             <Link
-              href="/battle"
+              href={`/battle?grade=${character.gradeLevel}&mode=endless`}
               className="group flex items-center justify-between rounded-2xl border border-rose-400/35 bg-rose-500/10 p-4 transition hover:bg-rose-500/20"
             >
               <div className="flex items-center gap-3">
-                <Swords className="h-6 w-6 text-rose-300" />
+                <InfinityIcon className="h-6 w-6 text-rose-300" />
                 <div>
                   <div className="font-display font-bold text-white">
-                    Thử thách Boss {bossDefeated ? '• Đã thanh tẩy' : '• Set Sentinel'}
+                    Endless Toán {character.gradeLevel} • Best Wave {bestEndlessWave}
                   </div>
                   <div className="text-xs text-rose-100/80">
-                    Đấu trí theo lượt • Tactical Triad & Boss Shield
+                    Ôn tập vĩnh viễn & chinh phục 4 Season Bosses
                   </div>
                 </div>
               </div>
@@ -188,6 +192,56 @@ export function CitadelDashboardView() {
             </Link>
           </div>
         </div>
+      </section>
+
+      {/* Badge Showcase (Huy hiệu Elite / 4 SS / Endless) */}
+      <section className="arcane-panel rounded-3xl p-6">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Award className="h-5 w-5 text-amber-300" />
+            <h2 className="font-display text-lg font-bold text-white">
+              Tủ Huy hiệu (Elite • 4 Season Boss • Endless)
+            </h2>
+          </div>
+          <span className="font-mono-num text-xs font-bold text-amber-300">
+            {earnedBadges.length} Huy hiệu đã mở khóa
+          </span>
+        </div>
+
+        {earnedBadges.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">
+            <span>
+              Chưa có huy hiệu nào. Hãy vào <strong className="text-cyan-300">World Map</strong> và
+              đánh bại Elite, Boss mùa (SS1–SS4) hoặc vượt Wave 3 Endless Toán để nhận Huy hiệu đầu tiên!
+            </span>
+            <Link
+              href="/world"
+              className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-1.5 font-bold text-white hover:bg-violet-500"
+            >
+              <Swords className="h-3.5 w-3.5" />
+              Săn Huy hiệu ngay
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {earnedBadges.map((badge) => (
+              <div
+                key={badge.code}
+                className="flex items-center gap-3 rounded-2xl border border-amber-400/30 bg-slate-950/65 p-3.5"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10">
+                  <Award className="h-5 w-5" style={{ color: badge.accentHex }} />
+                </div>
+                <div className="min-w-0">
+                  <div className="truncate text-sm font-bold text-white">{badge.name}</div>
+                  <div className="text-[11px] text-slate-400">
+                    Toán {badge.gradeLevel} • {badge.seasonCode ?? badge.tier}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Bottom 2 Columns: Active Quests + Citadel Supply Shop */}
@@ -204,47 +258,53 @@ export function CitadelDashboardView() {
           </div>
 
           <div className="space-y-3">
-            {quests.map((q) => (
-              <div
-                key={q.id}
-                className="rounded-2xl border border-white/10 bg-slate-950/60 p-4"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
-                      {q.type === 'DAILY' ? 'Daily Quest' : 'Main Story'}
-                    </span>
-                    <h3 className="mt-0.5 text-sm font-bold text-white">{q.title}</h3>
-                    <p className="mt-1 text-xs text-slate-400">{q.description}</p>
+            {quests
+              .filter((q) => q.status !== QuestStatus.SKIPPED)
+              .map((q) => (
+                <div
+                  key={q.id}
+                  className="rounded-2xl border border-white/10 bg-slate-950/60 p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                        {q.type === 'CROSS_REALM_COMBO'
+                          ? 'Kết hợp Đa Vùng • XP x2'
+                          : q.type === 'DAILY'
+                            ? 'Daily Quest'
+                            : 'Main Story'}
+                      </span>
+                      <h3 className="mt-0.5 text-sm font-bold text-white">{q.title}</h3>
+                      <p className="mt-1 text-xs text-slate-400">{q.description}</p>
+                    </div>
+                    {q.status === QuestStatus.COMPLETED ? (
+                      <button
+                        type="button"
+                        onClick={() => claimQuest(q.id)}
+                        className="shrink-0 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300"
+                      >
+                        Nhận thưởng
+                      </button>
+                    ) : (
+                      <span
+                        className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                          q.status === QuestStatus.CLAIMED
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : 'bg-white/10 text-slate-300'
+                        }`}
+                      >
+                        {q.status === QuestStatus.CLAIMED
+                          ? 'Đã nhận'
+                          : `${q.currentCount}/${q.targetCount}`}
+                      </span>
+                    )}
                   </div>
-                  {q.status === QuestStatus.COMPLETED ? (
-                    <button
-                      type="button"
-                      onClick={() => claimQuest(q.id)}
-                      className="shrink-0 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300"
-                    >
-                      Nhận thưởng
-                    </button>
-                  ) : (
-                    <span
-                      className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                        q.status === QuestStatus.CLAIMED
-                          ? 'bg-emerald-500/15 text-emerald-300'
-                          : 'bg-white/10 text-slate-300'
-                      }`}
-                    >
-                      {q.status === QuestStatus.CLAIMED
-                        ? 'Đã nhận'
-                        : `${q.currentCount}/${q.targetCount}`}
-                    </span>
-                  )}
+                  <div className="mt-2.5 flex items-center gap-3 text-[11px] font-semibold text-slate-300">
+                    <span className="text-violet-300">+{q.rewardXp} XP</span>
+                    <span className="text-amber-300">+{q.rewardGold} Gold</span>
+                  </div>
                 </div>
-                <div className="mt-2.5 flex items-center gap-3 text-[11px] font-semibold text-slate-300">
-                  <span className="text-violet-300">+{q.rewardXp} XP</span>
-                  <span className="text-amber-300">+{q.rewardGold} Gold</span>
-                </div>
-              </div>
-            ))}
+              ))}
           </div>
         </section>
 

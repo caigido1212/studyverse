@@ -9,12 +9,14 @@ export enum QuestType {
   MAIN_STORY = 'MAIN_STORY',
   DAILY = 'DAILY',
   MASTERY_SIDE = 'MASTERY_SIDE',
+  CROSS_REALM_COMBO = 'CROSS_REALM_COMBO',
 }
 
 export enum QuestStatus {
   ACTIVE = 'ACTIVE',
   COMPLETED = 'COMPLETED',
   CLAIMED = 'CLAIMED',
+  SKIPPED = 'SKIPPED',
   EXPIRED = 'EXPIRED',
 }
 
@@ -32,9 +34,16 @@ export enum BattleAction {
 }
 
 export enum BossType {
+  ELITE = 'ELITE',
   MINI_BOSS = 'MINI_BOSS',
   CHAPTER_BOSS = 'CHAPTER_BOSS',
+  SEASON_BOSS = 'SEASON_BOSS',
+  ENDLESS_ANOMALY = 'ENDLESS_ANOMALY',
 }
+
+export type SeasonCode = 'SS1' | 'SS2' | 'SS3' | 'SS4';
+
+export type BadgeTier = 'ELITE' | 'SEASON_BOSS' | 'ENDLESS';
 
 export enum ItemType {
   CONSUMABLE = 'CONSUMABLE',

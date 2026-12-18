@@ -1,4 +1,5 @@
 import {
+  BadgeTier,
   BattleStatus,
   BossType,
   ItemType,
@@ -6,6 +7,7 @@ import {
   QuestStatus,
   QuestType,
   QuestionType,
+  SeasonCode,
 } from '../enums';
 
 export interface ApiSuccessEnvelope<T> {
@@ -107,6 +109,49 @@ export interface QuestItem {
   targetCount: number;
   rewardXp: number;
   rewardGold: number;
+  skippable?: boolean;
+  linkedRealms?: string[];
+}
+
+export interface BadgeItem {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  tier: BadgeTier;
+  gradeLevel: number;
+  seasonCode?: SeasonCode;
+  accentHex: string;
+  earnedAt?: string;
+}
+
+export interface EncounterNode {
+  id: string;
+  gradeLevel: 10 | 11 | 12;
+  subjectSlug: string;
+  type: BossType;
+  seasonCode?: SeasonCode;
+  seasonLabel?: string;
+  name: string;
+  title: string;
+  curriculumFocus: string;
+  maxHp: number;
+  baseAtk: number;
+  shieldThreshold: number;
+  shieldHitsReq: number;
+  rewardXp: number;
+  rewardGold: number;
+  rewardBadge: BadgeItem;
+}
+
+export interface DimensionConfig {
+  grade: 6 | 7 | 8 | 9 | 10 | 11 | 12;
+  code: string;
+  name: string;
+  subtitle: string;
+  status: NodeStatus;
+  accentHex: string;
+  realms: WorldRealmSummary[];
 }
 
 export interface BossSummary {

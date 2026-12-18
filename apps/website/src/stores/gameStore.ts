@@ -3,6 +3,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import {
+  BadgeItem,
+  BossType,
   CharacterProfile,
   InventoryItem,
   ItemType,
@@ -18,6 +20,7 @@ import {
   getSessionCookie,
   setSessionCookie,
 } from '@/lib/sessionCookie';
+import { createEndlessBadge } from '@/lib/worldDimensions';
 
 export type UserRole = 'STUDENT' | 'ADMIN';
 
@@ -44,6 +47,9 @@ export interface StoredAccount {
   quests: QuestItem[];
   lessonCompleted: boolean;
   bossDefeated: boolean;
+  earnedBadges?: BadgeItem[];
+  clearedEncounterIds?: string[];
+  bestEndlessWave?: number;
 }
 
 const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'admin@studyverse.vn').toLowerCase();
@@ -96,15 +102,43 @@ function createFreshQuests(): QuestItem[] {
     },
     {
       id: 'uq_main_02',
-      code: 'main_defeat_sentinel',
+      code: 'main_defeat_season_boss',
       type: QuestType.MAIN_STORY,
-      title: 'Thanh tẩy Vệ Binh Giao Hợp',
-      description: 'Đánh bại Mini-Boss Set Sentinel tại Boss Battle Arena (phá vỡ Khiên Hỗn Loạn).',
+      title: 'Chinh phục Boss Mùa Thi (SS1–SS4)',
+      description: 'Đánh bại bất kỳ Boss mùa (Giữa Kì 1 → Cuối Kì 2) nào tại Toán 10–12 để nhận Huy hiệu.',
       status: QuestStatus.ACTIVE,
       currentCount: 0,
       targetCount: 1,
       rewardXp: 140,
       rewardGold: 80,
+    },
+    {
+      id: 'uq_combo_01',
+      code: 'combo_fast_lv_01',
+      type: QuestType.CROSS_REALM_COMBO,
+      title: 'Liên Kết Đa Vùng: Học + Thực Chiến (Lên LV nhanh)',
+      description: 'Kết hợp 2 mục tiêu: hoàn thành Lesson Codex và hạ 1 Elite hoặc Season Boss bất kỳ. (Có thể Skip nếu muốn đi thẳng tuyến chính.)',
+      status: QuestStatus.ACTIVE,
+      currentCount: 0,
+      targetCount: 2,
+      rewardXp: 240,
+      rewardGold: 110,
+      skippable: true,
+      linkedRealms: ['Axiom Spire (Toán)', 'Boss Arena (4 SS / Elite)'],
+    },
+    {
+      id: 'uq_combo_02',
+      code: 'combo_endless_rush',
+      type: QuestType.CROSS_REALM_COMBO,
+      title: 'Liên Kết Vô Tận: Tập Huấn Đa Chiều (Lên LV nhanh)',
+      description: 'Vượt mốc 3 Wave trong chế độ Endless Toán (Lớp 10, 11 hoặc 12) để nhận gói XP tăng tốc. (Có thể Skip.)',
+      status: QuestStatus.ACTIVE,
+      currentCount: 0,
+      targetCount: 3,
+      rewardXp: 280,
+      rewardGold: 130,
+      skippable: true,
+      linkedRealms: ['Chiều 10–12', 'Endless Arena'],
     },
     {
       id: 'uq_daily_01',
@@ -119,6 +153,18 @@ function createFreshQuests(): QuestItem[] {
       rewardGold: 35,
     },
   ];
+}
+
+function ensureComboQuestsPresent(existing: QuestItem[]): QuestItem[] {
+  const defaults = createFreshQuests();
+  const codes = new Set(existing.map((q) => q.code));
+  const merged = [...existing];
+  for (const dq of defaults) {
+    if (dq.type === QuestType.CROSS_REALM_COMBO && !codes.has(dq.code)) {
+      merged.push(dq);
+    }
+  }
+  return merged;
 }
 
 function createEmptyCharacter(email: string): CharacterProfile {
@@ -166,6 +212,9 @@ function createAdminAccount(): StoredAccount {
     quests: createFreshQuests(),
     lessonCompleted: false,
     bossDefeated: false,
+    earnedBadges: [],
+    clearedEncounterIds: [],
+    bestEndlessWave: 0,
   };
 }
 
@@ -183,6 +232,14 @@ interface AuthActionResult {
   needsOnboarding?: boolean;
 }
 
+interface EncounterVictoryPayload {
+  encounterId: string;
+  bossType: BossType;
+  xp: number;
+  gold: number;
+  badge: BadgeItem;
+}
+
 interface GameStoreState {
   hasHydrated: boolean;
   isAuthenticated: boolean;
@@ -195,6 +252,9 @@ interface GameStoreState {
   quests: QuestItem[];
   lessonCompleted: boolean;
   bossDefeated: boolean;
+  earnedBadges: BadgeItem[];
+  clearedEncounterIds: string[];
+  bestEndlessWave: number;
   auraOpen: boolean;
   auraContextLabel: string;
   auraHintPayload: string | null;
@@ -213,8 +273,18 @@ interface GameStoreState {
   buyItem: (code: InventoryItem['code']) => boolean;
   consumeItem: (code: InventoryItem['code']) => boolean;
   completeSampleLesson: () => boolean;
-  recordBossVictory: (xp: number, gold: number) => void;
+  recordEncounterVictory: (payload: EncounterVictoryPayload) => {
+    isFirstClear: boolean;
+    badgeUnlocked: boolean;
+    xpGranted: number;
+    goldGranted: number;
+  };
+  recordEndlessWave: (params: { grade: 10 | 11 | 12; waveCleared: number }) => {
+    badgeUnlocked: BadgeItem | null;
+  };
   claimQuest: (questId: string) => void;
+  skipQuest: (questId: string) => void;
+  restoreQuest: (questId: string) => void;
   openAura: (contextLabel?: string, hintPayload?: string | null) => void;
   closeAura: () => void;
   sendAuraMessage: (text: string) => void;
@@ -253,7 +323,15 @@ function syncActiveAccount(
   overrides: Partial<
     Pick<
       StoredAccount,
-      'hasCharacter' | 'character' | 'inventory' | 'quests' | 'lessonCompleted' | 'bossDefeated'
+      | 'hasCharacter'
+      | 'character'
+      | 'inventory'
+      | 'quests'
+      | 'lessonCompleted'
+      | 'bossDefeated'
+      | 'earnedBadges'
+      | 'clearedEncounterIds'
+      | 'bestEndlessWave'
     >
   >,
 ): Record<string, StoredAccount> {
@@ -271,6 +349,9 @@ function syncActiveAccount(
       quests: overrides.quests ?? state.quests,
       lessonCompleted: overrides.lessonCompleted ?? state.lessonCompleted,
       bossDefeated: overrides.bossDefeated ?? state.bossDefeated,
+      earnedBadges: overrides.earnedBadges ?? state.earnedBadges,
+      clearedEncounterIds: overrides.clearedEncounterIds ?? state.clearedEncounterIds,
+      bestEndlessWave: overrides.bestEndlessWave ?? state.bestEndlessWave,
     },
   };
 }
@@ -291,6 +372,9 @@ export const useGameStore = create<GameStoreState>()(
       quests: createFreshQuests(),
       lessonCompleted: false,
       bossDefeated: false,
+      earnedBadges: [],
+      clearedEncounterIds: [],
+      bestEndlessWave: 0,
       auraOpen: false,
       auraContextLabel: 'Nexus Citadel • Trợ lý Socratic',
       auraHintPayload: null,
@@ -303,12 +387,14 @@ export const useGameStore = create<GameStoreState>()(
         const cookie = getSessionCookie();
         const state = get();
 
-        // Nếu đang authenticated và cookie vẫn khớp thì giữ nguyên
         if (state.isAuthenticated && cookie && state.userEmail.toLowerCase() === cookie.email) {
+          const syncedQuests = ensureComboQuestsPresent(state.quests);
+          if (syncedQuests.length !== state.quests.length) {
+            set({ quests: syncedQuests });
+          }
           return true;
         }
 
-        // Nếu không còn cookie (đã hết hạn hoặc bị xóa) -> không tự đăng nhập
         if (!cookie) {
           if (state.isAuthenticated) {
             set({
@@ -321,7 +407,6 @@ export const useGameStore = create<GameStoreState>()(
           return false;
         }
 
-        // Khôi phục đúng tài khoản từ cookie phiên (30 ngày)
         const accountsMap = state.accounts[ADMIN_EMAIL]
           ? state.accounts
           : { ...state.accounts, [ADMIN_EMAIL]: createAdminAccount() };
@@ -340,9 +425,12 @@ export const useGameStore = create<GameStoreState>()(
           accounts: accountsMap,
           character: { ...account.character },
           inventory: account.inventory.map((i) => ({ ...i })),
-          quests: account.quests.map((q) => ({ ...q })),
+          quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
+          earnedBadges: account.earnedBadges ?? [],
+          clearedEncounterIds: account.clearedEncounterIds ?? [],
+          bestEndlessWave: account.bestEndlessWave ?? 0,
         });
         return true;
       },
@@ -378,6 +466,9 @@ export const useGameStore = create<GameStoreState>()(
           quests: freshQuests,
           lessonCompleted: false,
           bossDefeated: false,
+          earnedBadges: [],
+          clearedEncounterIds: [],
+          bestEndlessWave: 0,
         };
 
         set({
@@ -394,6 +485,9 @@ export const useGameStore = create<GameStoreState>()(
           quests: freshQuests,
           lessonCompleted: false,
           bossDefeated: false,
+          earnedBadges: [],
+          clearedEncounterIds: [],
+          bestEndlessWave: 0,
           auraMessages: DEFAULT_WELCOME_MESSAGES,
           lastToast: 'Đăng ký thành công! Hãy đặt tên và khởi tạo nhân vật mới của bạn.',
         });
@@ -413,7 +507,6 @@ export const useGameStore = create<GameStoreState>()(
         }
 
         const submittedHash = hashPassword(password);
-
         const accountsMap = state.accounts[ADMIN_EMAIL]
           ? state.accounts
           : { ...state.accounts, [ADMIN_EMAIL]: createAdminAccount() };
@@ -436,9 +529,12 @@ export const useGameStore = create<GameStoreState>()(
           accounts: accountsMap,
           character: { ...account.character },
           inventory: account.inventory.map((i) => ({ ...i })),
-          quests: account.quests.map((q) => ({ ...q })),
+          quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
+          earnedBadges: account.earnedBadges ?? [],
+          clearedEncounterIds: account.clearedEncounterIds ?? [],
+          bestEndlessWave: account.bestEndlessWave ?? 0,
           auraMessages: DEFAULT_WELCOME_MESSAGES,
           lastToast:
             account.role === 'ADMIN'
@@ -485,6 +581,9 @@ export const useGameStore = create<GameStoreState>()(
           userEmail: '',
           userRole: 'STUDENT',
           character: createEmptyCharacter('guest'),
+          earnedBadges: [],
+          clearedEncounterIds: [],
+          bestEndlessWave: 0,
           auraOpen: false,
           lastToast: 'Bạn đã đăng xuất và xóa cookie phiên đăng nhập.',
         }));
@@ -561,11 +660,21 @@ export const useGameStore = create<GameStoreState>()(
         if (state.lessonCompleted) return false;
 
         const result = applyXpAndLevel(state.character, 50, 25);
-        const updatedQuests = state.quests.map((q) =>
-          q.code === 'main_complete_lesson_01' && q.status === QuestStatus.ACTIVE
-            ? { ...q, currentCount: q.targetCount, status: QuestStatus.COMPLETED }
-            : q,
-        );
+        const updatedQuests = state.quests.map((q) => {
+          if (q.status !== QuestStatus.ACTIVE) return q;
+          if (q.code === 'main_complete_lesson_01') {
+            return { ...q, currentCount: q.targetCount, status: QuestStatus.COMPLETED };
+          }
+          if (q.code === 'combo_fast_lv_01') {
+            const nextCount = Math.min(q.targetCount, q.currentCount + 1);
+            return {
+              ...q,
+              currentCount: nextCount,
+              status: nextCount >= q.targetCount ? QuestStatus.COMPLETED : QuestStatus.ACTIVE,
+            };
+          }
+          return q;
+        });
 
         set({
           lessonCompleted: true,
@@ -576,38 +685,119 @@ export const useGameStore = create<GameStoreState>()(
             character: result.character,
             quests: updatedQuests,
           }),
-          lastToast: 'Hoàn thành Lesson Codex! +50 XP, +25 Gold • Quest chính đã sẵn sàng nhận thưởng!',
+          lastToast: 'Hoàn thành Lesson Codex! +50 XP, +25 Gold • Tiến độ Quest đã cập nhật!',
         });
         return true;
       },
 
-      recordBossVictory: (xp, gold) =>
-        set((state) => {
-          const isFirst = !state.bossDefeated;
-          const actualXp = isFirst ? xp : Math.round(xp * 0.3);
-          const actualGold = isFirst ? gold : Math.round(gold * 0.3);
-          const result = applyXpAndLevel(state.character, actualXp, actualGold);
+      recordEncounterVictory: ({ encounterId, bossType, xp, gold, badge }) => {
+        const state = get();
+        const isFirstClear = !state.clearedEncounterIds.includes(encounterId);
+        const xpGranted = isFirstClear ? xp : Math.round(xp * 0.3);
+        const goldGranted = isFirstClear ? gold : Math.round(gold * 0.3);
+        const result = applyXpAndLevel(state.character, xpGranted, goldGranted);
 
-          const updatedQuests = state.quests.map((q) =>
-            q.code === 'main_defeat_sentinel' && q.status === QuestStatus.ACTIVE
-              ? { ...q, currentCount: q.targetCount, status: QuestStatus.COMPLETED }
-              : q,
-          );
+        const nextCleared = isFirstClear
+          ? [...state.clearedEncounterIds, encounterId]
+          : state.clearedEncounterIds;
 
-          return {
+        const alreadyHasBadge = state.earnedBadges.some((b) => b.code === badge.code);
+        const nextBadges = alreadyHasBadge
+          ? state.earnedBadges
+          : [...state.earnedBadges, { ...badge, earnedAt: new Date().toISOString() }];
+
+        const updatedQuests = state.quests.map((q) => {
+          if (q.status !== QuestStatus.ACTIVE) return q;
+          if (
+            (q.code === 'main_defeat_season_boss' || q.code === 'main_defeat_sentinel') &&
+            bossType === BossType.SEASON_BOSS
+          ) {
+            return { ...q, currentCount: q.targetCount, status: QuestStatus.COMPLETED };
+          }
+          if (q.code === 'combo_fast_lv_01') {
+            const nextCount = Math.min(q.targetCount, q.currentCount + 1);
+            return {
+              ...q,
+              currentCount: nextCount,
+              status: nextCount >= q.targetCount ? QuestStatus.COMPLETED : QuestStatus.ACTIVE,
+            };
+          }
+          return q;
+        });
+
+        set({
+          bossDefeated: true,
+          character: result.character,
+          clearedEncounterIds: nextCleared,
+          earnedBadges: nextBadges,
+          quests: updatedQuests,
+          accounts: syncActiveAccount(state, {
             bossDefeated: true,
             character: result.character,
+            clearedEncounterIds: nextCleared,
+            earnedBadges: nextBadges,
             quests: updatedQuests,
-            accounts: syncActiveAccount(state, {
-              bossDefeated: true,
-              character: result.character,
-              quests: updatedQuests,
-            }),
-            lastToast: isFirst
-              ? `FIRST CLEAR! +${actualXp} XP, +${actualGold} Gold • Thanh tẩy Vệ Binh Giao Hợp!`
-              : `Chiến thắng tái đấu (30% thưởng): +${actualXp} XP, +${actualGold} Gold`,
-          };
-        }),
+          }),
+          lastToast: !alreadyHasBadge
+            ? `NHẬN HUY HIỆU: "${badge.name}"! (+${xpGranted} XP, +${goldGranted} Gold)`
+            : `Chiến thắng (+${xpGranted} XP, +${goldGranted} Gold)!`,
+        });
+
+        return {
+          isFirstClear,
+          badgeUnlocked: !alreadyHasBadge,
+          xpGranted,
+          goldGranted,
+        };
+      },
+
+      recordEndlessWave: ({ grade, waveCleared }) => {
+        const state = get();
+        const xpReward = 35;
+        const goldReward = 20;
+        const result = applyXpAndLevel(state.character, xpReward, goldReward);
+        const nextBest = Math.max(state.bestEndlessWave, waveCleared);
+
+        let badgeUnlocked: BadgeItem | null = null;
+        let nextBadges = state.earnedBadges;
+        if (waveCleared >= 3) {
+          const endlessBadge = createEndlessBadge(grade);
+          if (!state.earnedBadges.some((b) => b.code === endlessBadge.code)) {
+            badgeUnlocked = { ...endlessBadge, earnedAt: new Date().toISOString() };
+            nextBadges = [...state.earnedBadges, badgeUnlocked];
+          }
+        }
+
+        const updatedQuests = state.quests.map((q) => {
+          if (q.code === 'combo_endless_rush' && q.status === QuestStatus.ACTIVE) {
+            const nextCount = Math.min(q.targetCount, Math.max(q.currentCount, waveCleared));
+            return {
+              ...q,
+              currentCount: nextCount,
+              status: nextCount >= q.targetCount ? QuestStatus.COMPLETED : QuestStatus.ACTIVE,
+            };
+          }
+          return q;
+        });
+
+        set({
+          character: result.character,
+          bestEndlessWave: nextBest,
+          earnedBadges: nextBadges,
+          quests: updatedQuests,
+          accounts: syncActiveAccount(state, {
+            character: result.character,
+            bestEndlessWave: nextBest,
+            earnedBadges: nextBadges,
+            quests: updatedQuests,
+          }),
+          lastToast: badgeUnlocked
+            ? `ENDLESS WAVE ${waveCleared} • Mở khóa "${badgeUnlocked.name}" (+${xpReward} XP, +${goldReward}G)!`
+            : `Vượt Endless Wave ${waveCleared}! (+${xpReward} XP, +${goldReward} Gold)`,
+        });
+
+        return { badgeUnlocked };
+      },
 
       claimQuest: (questId) =>
         set((state) => {
@@ -626,6 +816,36 @@ export const useGameStore = create<GameStoreState>()(
               quests: nextQuests,
             }),
             lastToast: `Đã nhận thưởng Quest "${quest.title}": +${quest.rewardXp} XP, +${quest.rewardGold} Gold!`,
+          };
+        }),
+
+      skipQuest: (questId) =>
+        set((state) => {
+          const quest = state.quests.find((q) => q.id === questId);
+          if (!quest || !quest.skippable || quest.status !== QuestStatus.ACTIVE) return state;
+
+          const nextQuests = state.quests.map((q) =>
+            q.id === questId ? { ...q, status: QuestStatus.SKIPPED } : q,
+          );
+          return {
+            quests: nextQuests,
+            accounts: syncActiveAccount(state, { quests: nextQuests }),
+            lastToast: `Đã bỏ qua (Skip) nhiệm vụ kết hợp "${quest.title}". Bạn có thể bật lại bất kỳ lúc nào.`,
+          };
+        }),
+
+      restoreQuest: (questId) =>
+        set((state) => {
+          const quest = state.quests.find((q) => q.id === questId);
+          if (!quest || quest.status !== QuestStatus.SKIPPED) return state;
+
+          const nextQuests = state.quests.map((q) =>
+            q.id === questId ? { ...q, status: QuestStatus.ACTIVE } : q,
+          );
+          return {
+            quests: nextQuests,
+            accounts: syncActiveAccount(state, { quests: nextQuests }),
+            lastToast: `Đã khôi phục nhiệm vụ kết hợp "${quest.title}"!`,
           };
         }),
 
@@ -680,6 +900,9 @@ export const useGameStore = create<GameStoreState>()(
         quests: state.quests,
         lessonCompleted: state.lessonCompleted,
         bossDefeated: state.bossDefeated,
+        earnedBadges: state.earnedBadges,
+        clearedEncounterIds: state.clearedEncounterIds,
+        bestEndlessWave: state.bestEndlessWave,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
