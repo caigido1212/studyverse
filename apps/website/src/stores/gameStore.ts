@@ -13,6 +13,11 @@ import {
   xpRequiredForLevel,
 } from '@studyverse/shared';
 import { hashPassword } from '@/lib/hash';
+import {
+  clearSessionCookie,
+  getSessionCookie,
+  setSessionCookie,
+} from '@/lib/sessionCookie';
 
 export type UserRole = 'STUDENT' | 'ADMIN';
 
@@ -197,8 +202,9 @@ interface GameStoreState {
   lastToast: string | null;
 
   setHasHydrated: (v: boolean) => void;
-  registerAccount: (email: string, password: string) => AuthActionResult;
-  loginAccount: (email: string, password: string) => AuthActionResult;
+  restoreSessionFromCookie: () => boolean;
+  registerAccount: (email: string, password: string, remember?: boolean) => AuthActionResult;
+  loginAccount: (email: string, password: string, remember?: boolean) => AuthActionResult;
   setupCharacter: (payload: OnboardingPayload) => void;
   logout: () => void;
   deleteStudentAccount: (email: string) => void;
@@ -293,7 +299,55 @@ export const useGameStore = create<GameStoreState>()(
 
       setHasHydrated: (v) => set({ hasHydrated: v }),
 
-      registerAccount: (rawEmail, rawPassword) => {
+      restoreSessionFromCookie: () => {
+        const cookie = getSessionCookie();
+        const state = get();
+
+        // Nếu đang authenticated và cookie vẫn khớp thì giữ nguyên
+        if (state.isAuthenticated && cookie && state.userEmail.toLowerCase() === cookie.email) {
+          return true;
+        }
+
+        // Nếu không còn cookie (đã hết hạn hoặc bị xóa) -> không tự đăng nhập
+        if (!cookie) {
+          if (state.isAuthenticated) {
+            set({
+              isAuthenticated: false,
+              hasCharacter: false,
+              userEmail: '',
+              userRole: 'STUDENT',
+            });
+          }
+          return false;
+        }
+
+        // Khôi phục đúng tài khoản từ cookie phiên (30 ngày)
+        const accountsMap = state.accounts[ADMIN_EMAIL]
+          ? state.accounts
+          : { ...state.accounts, [ADMIN_EMAIL]: createAdminAccount() };
+        const account = accountsMap[cookie.email];
+
+        if (!account) {
+          clearSessionCookie();
+          return false;
+        }
+
+        set({
+          isAuthenticated: true,
+          hasCharacter: account.hasCharacter,
+          userEmail: account.email,
+          userRole: account.role,
+          accounts: accountsMap,
+          character: { ...account.character },
+          inventory: account.inventory.map((i) => ({ ...i })),
+          quests: account.quests.map((q) => ({ ...q })),
+          lessonCompleted: account.lessonCompleted,
+          bossDefeated: account.bossDefeated,
+        });
+        return true;
+      },
+
+      registerAccount: (rawEmail, rawPassword, remember = true) => {
         const email = rawEmail.trim().toLowerCase();
         const password = rawPassword.trim();
         const state = get();
@@ -344,10 +398,12 @@ export const useGameStore = create<GameStoreState>()(
           lastToast: 'Đăng ký thành công! Hãy đặt tên và khởi tạo nhân vật mới của bạn.',
         });
 
+        setSessionCookie({ email, role: 'STUDENT' }, remember);
+
         return { ok: true, needsOnboarding: true };
       },
 
-      loginAccount: (rawEmail, rawPassword) => {
+      loginAccount: (rawEmail, rawPassword, remember = true) => {
         const email = rawEmail.trim().toLowerCase();
         const password = rawPassword.trim();
         const state = get();
@@ -392,6 +448,8 @@ export const useGameStore = create<GameStoreState>()(
                 : 'Vui lòng hoàn tất khởi tạo nhân vật của bạn.',
         });
 
+        setSessionCookie({ email: account.email, role: account.role }, remember);
+
         return { ok: true, needsOnboarding: !account.hasCharacter };
       },
 
@@ -418,7 +476,8 @@ export const useGameStore = create<GameStoreState>()(
           };
         }),
 
-      logout: () =>
+      logout: () => {
+        clearSessionCookie();
         set((state) => ({
           accounts: syncActiveAccount(state, {}),
           isAuthenticated: false,
@@ -427,8 +486,9 @@ export const useGameStore = create<GameStoreState>()(
           userRole: 'STUDENT',
           character: createEmptyCharacter('guest'),
           auraOpen: false,
-          lastToast: 'Bạn đã đăng xuất khỏi Nexus Citadel.',
-        })),
+          lastToast: 'Bạn đã đăng xuất và xóa cookie phiên đăng nhập.',
+        }));
+      },
 
       deleteStudentAccount: (emailToDelete) =>
         set((state) => {

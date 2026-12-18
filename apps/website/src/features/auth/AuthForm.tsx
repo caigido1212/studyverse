@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, Lock, Mail, ShieldCheck, Sparkles, UserPlus } from 'lucide-react';
@@ -12,13 +12,38 @@ interface AuthFormProps {
 
 export function AuthForm({ mode }: AuthFormProps) {
   const router = useRouter();
-  const { loginAccount, registerAccount } = useGameStore();
+  const { loginAccount, registerAccount, restoreSessionFromCookie } = useGameStore();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
+  const [checkingCookie, setCheckingCookie] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const isLogin = mode === 'login';
+
+  // Nếu đã có cookie phiên hợp lệ -> tự động vào thẳng Dashboard (không bắt đăng nhập lại)
+  useEffect(() => {
+    const checkExistingSession = () => {
+      const restored = restoreSessionFromCookie();
+      if (restored) {
+        const { hasCharacter } = useGameStore.getState();
+        router.replace(hasCharacter ? '/dashboard' : '/onboarding');
+        return;
+      }
+      setCheckingCookie(false);
+    };
+
+    if (useGameStore.persist.hasHydrated()) {
+      checkExistingSession();
+      return;
+    }
+
+    const unsub = useGameStore.persist.onFinishHydration(() => {
+      checkExistingSession();
+    });
+    return () => unsub();
+  }, [restoreSessionFromCookie, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,8 +54,8 @@ export function AuthForm({ mode }: AuthFormProps) {
     }
 
     const result = isLogin
-      ? loginAccount(email, password)
-      : registerAccount(email, password);
+      ? loginAccount(email, password, rememberMe)
+      : registerAccount(email, password, rememberMe);
 
     if (!result.ok) {
       setError(result.error ?? 'Không thể xác thực tài khoản.');
@@ -40,6 +65,17 @@ export function AuthForm({ mode }: AuthFormProps) {
     setError(null);
     router.push(result.needsOnboarding ? '/onboarding' : '/dashboard');
   };
+
+  if (checkingCookie) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 text-slate-300">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/25 text-violet-300 ring-1 ring-violet-400/40">
+          <Sparkles className="h-6 w-6 animate-pulse" />
+        </div>
+        <p className="text-sm font-medium">Đang kiểm tra phiên đăng nhập...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-12">
@@ -117,6 +153,16 @@ export function AuthForm({ mode }: AuthFormProps) {
               </div>
             </div>
           )}
+
+          <label className="flex cursor-pointer items-center gap-2.5 text-xs text-slate-300 select-none">
+            <input
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(e) => setRememberMe(e.target.checked)}
+              className="h-4 w-4 rounded border-white/20 bg-slate-950 accent-cyan-400"
+            />
+            <span>Ghi nhớ đăng nhập (lưu Cookie 30 ngày)</span>
+          </label>
 
           {error && (
             <div className="rounded-xl border border-rose-400/35 bg-rose-500/10 px-3.5 py-2 text-xs text-rose-200">

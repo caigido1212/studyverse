@@ -10,26 +10,30 @@ import { useGameStore } from '@/stores/gameStore';
 export function GameAuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { isAuthenticated, hasCharacter } = useGameStore();
+  const { isAuthenticated, hasCharacter, restoreSessionFromCookie } = useGameStore();
   const [ready, setReady] = useState(false);
 
   const isOnboardingPage = pathname === '/onboarding' || pathname === '/onboarding/';
 
   useEffect(() => {
-    if (useGameStore.persist.hasHydrated()) {
+    const finishInit = () => {
+      restoreSessionFromCookie();
       setReady(true);
+    };
+
+    if (useGameStore.persist.hasHydrated()) {
+      finishInit();
       return;
     }
 
     const unsub = useGameStore.persist.onFinishHydration(() => {
-      setReady(true);
+      finishInit();
     });
-    setReady(true);
 
     return () => {
       unsub();
     };
-  }, []);
+  }, [restoreSessionFromCookie]);
 
   useEffect(() => {
     if (!ready) return;
@@ -50,7 +54,7 @@ export function GameAuthGuard({ children }: { children: React.ReactNode }) {
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/25 text-violet-300 ring-1 ring-violet-400/40">
           <Sparkles className="h-6 w-6 animate-pulse" />
         </div>
-        <p className="text-sm font-medium">Đang kết nối tới Nexus Citadel...</p>
+        <p className="text-sm font-medium">Đang khôi phục phiên đăng nhập Nexus Citadel...</p>
       </div>
     );
   }

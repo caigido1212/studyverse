@@ -10,6 +10,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { WORLD_REALMS } from '@/lib/sampleWorld';
+import { LandingAuthActions } from '@/features/auth/LandingAuthActions';
 import { NodeStatus } from '@studyverse/shared';
 
 const PILLARS = [
@@ -53,33 +54,7 @@ export default function LandingPage() {
               STUDY<span className="text-cyan-400">VERSE</span>
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/world"
-              className="hidden text-sm font-medium text-slate-300 hover:text-white md:inline-block"
-            >
-              Bản đồ
-            </Link>
-            <Link
-              href="/dashboard"
-              className="hidden text-sm font-medium text-slate-300 hover:text-white sm:inline-block"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/login"
-              className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
-            >
-              Đăng nhập
-            </Link>
-            <Link
-              href="/register"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-violet-500"
-            >
-              Đăng ký
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+          <LandingAuthActions variant="header" />
         </div>
       </header>
 
@@ -109,22 +84,7 @@ export default function LandingPage() {
               chủ kiến thức của bạn.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
-              >
-                Tạo tài khoản Học giả
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25"
-              >
-                <Compass className="h-4 w-4" />
-                Đăng nhập
-              </Link>
-            </div>
+            <LandingAuthActions variant="hero" />
           </div>
         </section>
 
