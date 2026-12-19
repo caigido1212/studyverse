@@ -379,9 +379,18 @@ export function CitadelDashboardView() {
                 Quản trị Tài khoản Học sinh (Chỉ dành cho Quản trị viên)
               </h2>
             </div>
-            <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200">
-              {studentAccounts.length} tài khoản học sinh đã đăng ký trên trình duyệt này
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200">
+                {studentAccounts.length} tài khoản học sinh
+              </span>
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-violet-600 px-3.5 py-1.5 text-xs font-extrabold text-white shadow hover:brightness-110"
+              >
+                Mở Trung tâm Quản trị Đầy đủ (Cấp điểm · Góp ý · Cộng đồng)
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
           {studentAccounts.length === 0 ? (

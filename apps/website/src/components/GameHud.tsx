@@ -12,9 +12,11 @@ import {
   HelpCircle,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Menu,
   MessageSquareHeart,
   ScrollText,
+  ShieldAlert,
   Sparkles,
   Swords,
   Users,
@@ -23,6 +25,7 @@ import {
 } from 'lucide-react';
 import { QuestStatus, xpRequiredForLevel } from '@studyverse/shared';
 import { useGameStore } from '@/stores/gameStore';
+import { useCommunityStore } from '@/stores/communityStore';
 
 // Chỉ giữ 4 mục cốt lõi trên thanh ngang để giao diện gọn gàng
 const PRIMARY_NAV_ITEMS = [
@@ -45,6 +48,7 @@ export function GameHud() {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const { character, userRole, quests, openAura, openGuide, logout, lastToast, clearToast } = useGameStore();
+  const { systemAnnouncement } = useCommunityStore();
   const nextXp = xpRequiredForLevel(character.level);
   const xpPct = Math.min(100, Math.round((character.currentXp / nextXp) * 100));
   const claimableCount = quests.filter((q) => q.status === QuestStatus.COMPLETED).length;
@@ -54,6 +58,14 @@ export function GameHud() {
 
   return (
     <>
+      {systemAnnouncement && (
+        <div className="border-b border-amber-400/30 bg-gradient-to-r from-amber-500/20 via-violet-600/20 to-cyan-500/20 px-4 py-2 text-center text-xs font-semibold text-amber-100">
+          <div className="mx-auto flex max-w-6xl items-center justify-center gap-2">
+            <Megaphone className="h-3.5 w-3.5 shrink-0 text-amber-300" />
+            <span>{systemAnnouncement}</span>
+          </div>
+        </div>
+      )}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090b14]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
           {/* Menu 3 gạch + Brand + Character Mini HUD */}
@@ -246,6 +258,31 @@ export function GameHud() {
 
             {/* Danh sách điều hướng */}
             <div className="mt-5 flex-1 space-y-5 overflow-y-auto pr-1">
+              {userRole === 'ADMIN' && (
+                <div>
+                  <div className="mb-2 px-2 text-[10px] font-extrabold uppercase tracking-wider text-rose-300">
+                    Quản trị viên (Admin)
+                  </div>
+                  <Link
+                    href="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 transition ${
+                      isRouteActive('/admin')
+                        ? 'border-rose-400 bg-rose-500/20 text-white'
+                        : 'border-rose-400/30 bg-rose-950/25 text-rose-100 hover:bg-rose-500/20'
+                    }`}
+                  >
+                    <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
+                    <div>
+                      <div className="text-sm font-extrabold leading-tight">Trung tâm Quản trị</div>
+                      <div className="mt-0.5 text-[11px] text-rose-200/80">
+                        Tài khoản, Cấp thưởng, Góp ý & Cộng đồng
+                      </div>
+                    </div>
+                  </Link>
+                </div>
+              )}
+
               <div>
                 <div className="mb-2 px-2 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
                   Học tập chính

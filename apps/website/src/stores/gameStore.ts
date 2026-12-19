@@ -54,6 +54,27 @@ export interface StoredAccount {
   clearedEncounterIds?: string[];
   bestEndlessWave?: number;
   hasSeenGuide?: boolean;
+  isSuspended?: boolean;
+  createdAt?: string;
+}
+
+export interface AdminCreateStudentPayload {
+  email: string;
+  password: string;
+  displayName: string;
+  gradeLevel: 10 | 11 | 12;
+  textbookSlug: 'kntt' | 'ctst' | 'cd';
+}
+
+export interface AdminGrantPayload {
+  xp?: number;
+  gold?: number;
+  itemCode?: InventoryItem['code'];
+  itemQuantity?: number;
+  badgeTitle?: string;
+  badgeDescription?: string;
+  gradeLevel?: 10 | 11 | 12;
+  newPassword?: string;
 }
 
 const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'admin@studyverse.vn').toLowerCase();
@@ -298,6 +319,9 @@ interface GameStoreState {
   setupCharacter: (payload: OnboardingPayload) => void;
   logout: () => void;
   deleteStudentAccount: (email: string) => void;
+  adminCreateStudentAccount: (payload: AdminCreateStudentPayload) => AuthActionResult;
+  adminGrantToAccount: (email: string, grant: AdminGrantPayload) => boolean;
+  adminToggleSuspendAccount: (email: string) => void;
 
   grantRewards: (xp: number, gold: number, reason: string) => void;
   buyItem: (code: InventoryItem['code']) => boolean;
@@ -522,6 +546,8 @@ export const useGameStore = create<GameStoreState>()(
           clearedEncounterIds: [],
           bestEndlessWave: 0,
           hasSeenGuide: false,
+          isSuspended: false,
+          createdAt: new Date().toISOString(),
         };
 
         set({
@@ -575,6 +601,13 @@ export const useGameStore = create<GameStoreState>()(
           return {
             ok: false,
             error: 'Email hoặc mật khẩu không đúng. Nếu chưa có tài khoản, hãy bấm "Đăng ký ngay".',
+          };
+        }
+
+        if (account.role !== 'ADMIN' && account.isSuspended) {
+          return {
+            ok: false,
+            error: 'Tài khoản này đang bị Quản trị viên tạm khóa. Vui lòng liên hệ Quản trị viên để mở lại.',
           };
         }
 
@@ -667,7 +700,167 @@ export const useGameStore = create<GameStoreState>()(
           delete nextAccounts[key];
           return {
             accounts: nextAccounts,
-            lastToast: `Đã xóa tài khoản ${key}.`,
+            lastToast: `Đã xóa tài khoản ${key} khỏi hệ thống.`,
+          };
+        }),
+
+      adminCreateStudentAccount: (payload) => {
+        const state = get();
+        if (state.userRole !== 'ADMIN') {
+          return { ok: false, error: 'Chỉ Quản trị viên mới có quyền tạo tài khoản trực tiếp.' };
+        }
+        const email = payload.email.trim().toLowerCase();
+        const password = payload.password.trim();
+        const displayName = payload.displayName.trim();
+
+        if (!email || !email.includes('@')) {
+          return { ok: false, error: 'Địa chỉ email không hợp lệ.' };
+        }
+        if (password.length < 6) {
+          return { ok: false, error: 'Mật khẩu cần tối thiểu 6 ký tự.' };
+        }
+        if (displayName.length < 2) {
+          return { ok: false, error: 'Họ tên học sinh cần tối thiểu 2 ký tự.' };
+        }
+        if (email === ADMIN_EMAIL || state.accounts[email]) {
+          return { ok: false, error: 'Email này đã tồn tại trong hệ thống.' };
+        }
+
+        const freshChar: CharacterProfile = {
+          ...createEmptyCharacter(email),
+          displayName,
+          gradeLevel: payload.gradeLevel,
+          textbookSlug: payload.textbookSlug,
+        };
+        const newAccount: StoredAccount = {
+          email,
+          passwordHash: hashPassword(password),
+          role: 'STUDENT',
+          hasCharacter: true,
+          character: freshChar,
+          inventory: createFreshInventory(2),
+          quests: createFreshQuests(),
+          lessonCompleted: false,
+          bossDefeated: false,
+          completedLessonIds: [],
+          customLessons: [],
+          earnedBadges: [],
+          clearedEncounterIds: [],
+          bestEndlessWave: 0,
+          hasSeenGuide: false,
+          isSuspended: false,
+          createdAt: new Date().toISOString(),
+        };
+
+        set({
+          accounts: {
+            ...state.accounts,
+            [email]: newAccount,
+          },
+          lastToast: `Đã tạo tài khoản học sinh ${displayName} (${email}) thành công!`,
+        });
+        return { ok: true };
+      },
+
+      adminGrantToAccount: (rawEmail, grant) => {
+        const state = get();
+        if (state.userRole !== 'ADMIN') return false;
+        const key = rawEmail.toLowerCase();
+        const target = state.accounts[key];
+        if (!target || target.role === 'ADMIN') return false;
+
+        let nextChar = { ...target.character };
+        const summaryParts: string[] = [];
+
+        const addedXp = Math.max(0, Math.floor(grant.xp ?? 0));
+        const addedGold = Math.floor(grant.gold ?? 0);
+        if (addedXp > 0 || addedGold !== 0) {
+          const applied = applyXpAndLevel(nextChar, addedXp, 0);
+          nextChar = {
+            ...applied.character,
+            gold: Math.max(0, applied.character.gold + addedGold),
+          };
+          if (addedXp > 0) summaryParts.push(`+${addedXp} KN`);
+          if (addedGold > 0) summaryParts.push(`+${addedGold} điểm`);
+          if (addedGold < 0) summaryParts.push(`${addedGold} điểm`);
+        }
+
+        if (grant.gradeLevel && grant.gradeLevel !== nextChar.gradeLevel) {
+          nextChar = { ...nextChar, gradeLevel: grant.gradeLevel };
+          summaryParts.push(`chuyển sang Lớp ${grant.gradeLevel}`);
+        }
+
+        let nextInventory = normalizeInventoryLabels(target.inventory.map((i) => ({ ...i })));
+        if (grant.itemCode && (grant.itemQuantity ?? 0) > 0) {
+          const qty = Math.floor(grant.itemQuantity ?? 1);
+          nextInventory = nextInventory.map((item) =>
+            item.code === grant.itemCode ? { ...item, quantity: item.quantity + qty } : item,
+          );
+          const itemName = nextInventory.find((i) => i.code === grant.itemCode)?.name ?? 'Học cụ';
+          summaryParts.push(`+${qty} ${itemName}`);
+        }
+
+        let nextBadges = [...(target.earnedBadges ?? [])];
+        if (grant.badgeTitle && grant.badgeTitle.trim().length > 0) {
+          const title = grant.badgeTitle.trim();
+          const badgeId = `admin_badge_${Date.now()}`;
+          const newBadge: BadgeItem = {
+            id: badgeId,
+            code: badgeId,
+            name: title,
+            description:
+              grant.badgeDescription?.trim() ||
+              'Huy hiệu vinh danh do Quản trị viên STUDYVERSE trao tặng.',
+            tier: 'SEASON_BOSS',
+            gradeLevel: nextChar.gradeLevel,
+            accentHex: '#F5B742',
+            earnedAt: new Date().toISOString(),
+          };
+          nextBadges = [newBadge, ...nextBadges];
+          summaryParts.push(`Huy hiệu "${title}"`);
+        }
+
+        let nextPasswordHash = target.passwordHash;
+        if (grant.newPassword && grant.newPassword.trim().length >= 6) {
+          nextPasswordHash = hashPassword(grant.newPassword.trim());
+          summaryParts.push('đặt lại mật khẩu mới');
+        }
+
+        if (summaryParts.length === 0) return false;
+
+        const updatedAccount: StoredAccount = {
+          ...target,
+          passwordHash: nextPasswordHash,
+          character: nextChar,
+          inventory: nextInventory,
+          earnedBadges: nextBadges,
+        };
+
+        set({
+          accounts: {
+            ...state.accounts,
+            [key]: updatedAccount,
+          },
+          lastToast: `Đã cập nhật cho ${nextChar.displayName || key}: ${summaryParts.join(', ')}.`,
+        });
+        return true;
+      },
+
+      adminToggleSuspendAccount: (rawEmail) =>
+        set((state) => {
+          if (state.userRole !== 'ADMIN') return state;
+          const key = rawEmail.toLowerCase();
+          const target = state.accounts[key];
+          if (!target || target.role === 'ADMIN') return state;
+          const nextSuspended = !target.isSuspended;
+          return {
+            accounts: {
+              ...state.accounts,
+              [key]: { ...target, isSuspended: nextSuspended },
+            },
+            lastToast: nextSuspended
+              ? `Đã tạm khóa tài khoản ${key}.`
+              : `Đã mở khóa tài khoản ${key}.`,
           };
         }),
 

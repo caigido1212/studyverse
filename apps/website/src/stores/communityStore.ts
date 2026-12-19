@@ -183,16 +183,20 @@ interface SubmitFeedbackInput {
 interface CommunityStoreState {
   posts: CommunityPost[];
   feedbacks: FeedbackItem[];
+  systemAnnouncement: string;
 
   createPost: (input: CreatePostInput) => void;
   toggleLikePost: (postId: string, userEmail: string) => void;
   addComment: (input: CreateCommentInput) => void;
   deletePost: (postId: string) => void;
+  deleteComment: (postId: string, commentId: string) => void;
 
   submitFeedback: (input: SubmitFeedbackInput) => void;
   updateFeedbackStatus: (feedbackId: string, status: FeedbackStatus) => void;
   replyFeedback: (feedbackId: string, replyText: string) => void;
   deleteFeedback: (feedbackId: string) => void;
+
+  setSystemAnnouncement: (text: string) => void;
 }
 
 export const useCommunityStore = create<CommunityStoreState>()(
@@ -200,6 +204,7 @@ export const useCommunityStore = create<CommunityStoreState>()(
     (set) => ({
       posts: SEED_POSTS,
       feedbacks: SEED_FEEDBACKS,
+      systemAnnouncement: '',
 
       createPost: (input) =>
         set((state) => ({
@@ -269,6 +274,15 @@ export const useCommunityStore = create<CommunityStoreState>()(
           posts: state.posts.filter((p) => p.id !== postId),
         })),
 
+      deleteComment: (postId, commentId) =>
+        set((state) => ({
+          posts: state.posts.map((p) =>
+            p.id !== postId
+              ? p
+              : { ...p, comments: p.comments.filter((c) => c.id !== commentId) },
+          ),
+        })),
+
       submitFeedback: (input) =>
         set((state) => ({
           feedbacks: [
@@ -307,6 +321,11 @@ export const useCommunityStore = create<CommunityStoreState>()(
         set((state) => ({
           feedbacks: state.feedbacks.filter((fb) => fb.id !== feedbackId),
         })),
+
+      setSystemAnnouncement: (text) =>
+        set({
+          systemAnnouncement: text.trim(),
+        }),
     }),
     {
       name: 'studyverse_community_v2',
