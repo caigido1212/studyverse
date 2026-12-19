@@ -392,7 +392,7 @@ export function AetheriaWorldMap() {
                 Hệ thống Bài giảng Chi tiết, Ví dụ có Lời giải & Bài tập Tự luyện
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Mỗi bài giảng gồm lý thuyết trọng tâm chuẩn chương trình GDPT 2018, 3 ví dụ giải chi tiết từng bước và 4 bài tập tự luyện chấm điểm ngay.
+                Mỗi bài giảng gồm lý thuyết trọng tâm chuẩn chương trình GDPT 2018, 3 ví dụ giải chi tiết từng bước và 10 bài tập tự luyện phân hóa (4 Dễ · 4 Trung bình · 2 Khó).
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -449,17 +449,26 @@ export function AetheriaWorldMap() {
                     </div>
                   </div>
 
-                  <Link
-                    href={`/learn?grade=${hsGrade}&lesson=${lesson.id}`}
-                    className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
-                      done
-                        ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                        : 'bg-violet-600 text-white hover:bg-violet-500'
-                    }`}
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {done ? 'Ôn lại Bài giảng' : 'Bắt đầu Tự học'}
-                  </Link>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <Link
+                      href={`/learn?grade=${hsGrade}&lesson=${lesson.id}`}
+                      className={`flex items-center justify-center gap-1 rounded-xl py-2 text-xs font-extrabold transition ${
+                        done
+                          ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                          : 'bg-violet-600 text-white hover:bg-violet-500'
+                      }`}
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {done ? 'Ôn lại' : 'Học bài'}
+                    </Link>
+                    <Link
+                      href={`/learn?grade=${hsGrade}&lesson=${lesson.id}&tab=practice`}
+                      className="flex items-center justify-center gap-1 rounded-xl border border-cyan-400/35 bg-cyan-500/15 py-2 text-xs font-extrabold text-cyan-200 transition hover:bg-cyan-500/25"
+                    >
+                      <Zap className="h-3.5 w-3.5" />
+                      Luyện {lesson.exercises.length} câu
+                    </Link>
+                  </div>
                 </div>
               );
             })}

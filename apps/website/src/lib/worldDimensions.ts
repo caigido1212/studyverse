@@ -28,7 +28,7 @@ function buildSubjectRealms(grade: 6 | 7 | 8 | 9 | 10 | 11 | 12): WorldRealmSumm
       mapPosY: 36,
       masteryPercent: isHighSchool ? 35 : 0,
       lessonsCompleted: isHighSchool ? 1 : 0,
-      totalLessons: 4,
+      totalLessons: 10,
       bossName: isHighSchool ? `4 Kỳ Đánh giá • Toán ${grade}` : 'Sắp ra mắt',
       accentHex: '#22D3EE',
     },
