@@ -3,6 +3,7 @@
 > **Biến hành trình tự học phổ thông từ việc đọc chép khô khan thành một bản đồ khám phá tri thức có chiều sâu, có lộ trình rõ ràng và đo lường năng lực thực chất.**
 
 [![Trải nghiệm trực tiếp](https://img.shields.io/badge/Tr%E1%BA%A3i%20nghi%E1%BB%87m%20tr%E1%BB%B1c%20tuy%E1%BA%BFn-studyversev2.vercel.app-06b6d4?style=for-the-badge)](https://studyversev2.vercel.app)
+[![Giấy phép](https://img.shields.io/badge/Open%20Source-MIT%20License-f59e0b?style=for-the-badge)](./LICENSE)
 [![Chương trình](https://img.shields.io/badge/Ch%C6%B0%C6%A1ng%20tr%C3%ACnh-GDPT%202018%20(To%C3%A1n%2010--12)-7c3aed?style=for-the-badge)](https://studyversev2.vercel.app/world)
 [![Tự luyện](https://img.shields.io/badge/Kho%20h%E1%BB%8Dc%20li%E1%BB%87u-30%20B%C3%A0i%20%E2%80%A2%2090%20V%C3%AD%20d%E1%BB%A5%20%E2%80%A2%20300%20C%C3%A2u%20LT-10b981?style=for-the-badge)](https://studyversev2.vercel.app/learn)
 
@@ -93,6 +94,12 @@ Mỗi khối Toán 10–12 được thiết kế đầy đủ cấu trúc rèn l
 - **Giai đoạn 1 (Đã hoàn thiện bản mẫu trực tuyến):** Toàn bộ 30 bài giảng Toán 10–12, 90 ví dụ, 300 câu luyện tập phân hóa, Bộ tự sinh đề, Phòng Đánh giá 4 học phần, Cộng đồng, BXH Huy hiệu và Góp ý tại [studyversev2.vercel.app](https://studyversev2.vercel.app).
 - **Giai đoạn 2:** Đồng bộ cơ sở dữ liệu đám mây đa thiết bị, kết nối Trợ lý AI trực tiếp phía máy chủ và thí điểm thực tế cùng giáo viên – học sinh THPT.
 - **Giai đoạn 3:** Mở khóa dần các phân khu **Vật lý, Hóa học, Tiếng Anh, Ngữ văn, Lịch sử** và mở rộng xuống **Khối THCS (Lớp 6–9)**.
+
+---
+
+## Giấy phép Mã nguồn mở
+
+Dự án **STUDYVERSE** được phát hành hoàn toàn theo giấy phép mã nguồn mở **[MIT License](./LICENSE)** — cộng đồng học sinh, giáo viên và lập trình viên có thể tự do xem, sử dụng, cải tiến và đóng góp cho mục tiêu giáo dục.
 
 ---
 

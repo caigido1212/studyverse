@@ -1,7 +1,12 @@
 # Dependencies
 node_modules/
 .pnpm-store/
+
+# Local private curriculum & competition PDF documents (hidden from GitHub)
 tai_lieu_markdown/
+THPT - Truong THPT Chuyen Thai Nguyen - STUDYVERSE.pdf
+THPT - *.pdf
+*.pdf
 # Next.js & Build Outputs
 .next/
 dist/
