@@ -3,16 +3,17 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  BookOpen,
   Bot,
   Coins,
   Compass,
   Flame,
   LayoutDashboard,
   LogOut,
+  MessageSquareHeart,
   ScrollText,
   Sparkles,
   Swords,
+  Users,
 } from 'lucide-react';
 import { QuestStatus, xpRequiredForLevel } from '@studyverse/shared';
 import { useGameStore } from '@/stores/gameStore';
@@ -20,9 +21,10 @@ import { useGameStore } from '@/stores/gameStore';
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/world', label: 'World Map', icon: Compass },
-  { href: '/learn', label: 'Lesson Codex', icon: BookOpen },
-  { href: '/battle', label: 'Boss Battle', icon: Swords },
-  { href: '/quests', label: 'Quest Board', icon: ScrollText },
+  { href: '/battle', label: 'Boss Arena', icon: Swords },
+  { href: '/quests', label: 'Quests', icon: ScrollText },
+  { href: '/community', label: 'Cộng đồng', icon: Users },
+  { href: '/feedback', label: 'Feedback', icon: MessageSquareHeart },
 ];
 
 export function GameHud() {

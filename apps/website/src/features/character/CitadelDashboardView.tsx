@@ -204,7 +204,10 @@ export function CitadelDashboardView() {
             </h2>
           </div>
           <span className="font-mono-num text-xs font-bold text-amber-300">
-            {earnedBadges.length} Huy hiệu đã mở khóa
+            {earnedBadges.length} Huy hiệu •{' '}
+            <Link href="/community?tab=leaderboard" className="text-cyan-300 underline hover:text-cyan-200">
+              Xem BXH Huy hiệu →
+            </Link>
           </span>
         </div>
 

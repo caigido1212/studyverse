@@ -154,6 +154,51 @@ export interface DimensionConfig {
   realms: WorldRealmSummary[];
 }
 
+export type LeaderboardPeriod = 'WEEK' | 'MONTH' | 'SEASON' | 'ALL_TIME';
+
+export interface CommunityComment {
+  id: string;
+  authorEmail: string;
+  authorName: string;
+  authorRole: 'STUDENT' | 'ADMIN';
+  authorLevel: number;
+  content: string;
+  createdAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  authorEmail: string;
+  authorName: string;
+  authorRole: 'STUDENT' | 'ADMIN';
+  authorLevel: number;
+  authorBadgeCount: number;
+  gradeLevel: 10 | 11 | 12;
+  category: 'FORMULA' | 'BOSS_TIP' | 'SUMMARY' | 'QA';
+  title: string;
+  content: string;
+  formula?: string;
+  likedByEmails: string[];
+  comments: CommunityComment[];
+  createdAt: string;
+}
+
+export type FeedbackCategory = 'FEATURE' | 'BUG' | 'CONTENT' | 'UI_UX';
+export type FeedbackStatus = 'NEW' | 'REVIEWING' | 'DONE';
+
+export interface FeedbackItem {
+  id: string;
+  authorEmail: string;
+  authorName: string;
+  category: FeedbackCategory;
+  rating: 1 | 2 | 3 | 4 | 5;
+  title: string;
+  message: string;
+  status: FeedbackStatus;
+  adminReply?: string;
+  createdAt: string;
+}
+
 export interface BossSummary {
   id: string;
   code: string;
