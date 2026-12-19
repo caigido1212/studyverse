@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Be_Vietnam_Pro, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import { ThemePreferencesApplier } from '@/components/ThemePreferencesApplier';
 import '@/styles/globals.css';
 
 const sansFont = Be_Vietnam_Pro({
@@ -37,6 +38,7 @@ export default function RootLayout({
       className={`${sansFont.variable} ${displayFont.variable} ${monoFont.variable} dark`}
     >
       <body className="antialiased selection:bg-violet-500/40 selection:text-white">
+        <ThemePreferencesApplier />
         {children}
       </body>
     </html>
