@@ -20,9 +20,14 @@ import {
 import { MathText } from '@/components/MathText';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { STUDY_LESSONS, StudyLessonDoc } from '@/lib/markdownLessons';
+import { GradeSyllabusDoc } from '@/lib/loadSyllabusServer';
 import { useGameStore } from '@/stores/gameStore';
 
-export function LessonCodexView() {
+interface LessonCodexViewProps {
+  syllabusDocs?: GradeSyllabusDoc[];
+}
+
+export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const {
@@ -48,11 +53,15 @@ export function LessonCodexView() {
       : (allLessons.find((l) => l.id === paramLessonId)?.grade ?? character.gradeLevel);
 
   const [selectedGrade, setSelectedGrade] = useState<10 | 11 | 12>(initialGrade);
+  const [viewingSyllabus, setViewingSyllabus] = useState<boolean>(
+    searchParams.get('view') === 'syllabus',
+  );
   const [activeLessonId, setActiveLessonId] = useState<string>(
     paramLessonId ??
       STUDY_LESSONS.find((l) => l.grade === initialGrade)?.id ??
       STUDY_LESSONS[0].id,
   );
+  const activeSyllabus = syllabusDocs.find((s) => s.grade === selectedGrade);
 
   // Collapsible worked examples
   const [openExampleIds, setOpenExampleIds] = useState<Record<string, boolean>>({});
@@ -100,6 +109,7 @@ export function LessonCodexView() {
 
   const handleGradeChange = (grade: 10 | 11 | 12) => {
     setSelectedGrade(grade);
+    setViewingSyllabus(false);
     const first = allLessons.find((l) => l.grade === grade);
     if (first) {
       setActiveLessonId(first.id);
@@ -108,6 +118,7 @@ export function LessonCodexView() {
   };
 
   const handleSelectLesson = (lesson: StudyLessonDoc) => {
+    setViewingSyllabus(false);
     setActiveLessonId(lesson.id);
     router.replace(`/learn?grade=${lesson.grade}&lesson=${lesson.id}`);
   };
@@ -132,7 +143,7 @@ export function LessonCodexView() {
             className="inline-flex items-center gap-1 rounded-lg bg-violet-600/25 px-2 py-1 text-[10px] font-bold text-violet-200 ring-1 ring-violet-400/35 hover:bg-violet-600/40"
           >
             <Wand2 className="h-3 w-3" />
-            Sinh đề .md
+            Tạo đề ôn
           </Link>
         </div>
 
@@ -154,10 +165,33 @@ export function LessonCodexView() {
           ))}
         </div>
 
+        {/* Full HK1 & HK2 Syllabus Entry loaded from tai_lieu_markdown */}
+        {activeSyllabus && (
+          <button
+            type="button"
+            onClick={() => setViewingSyllabus(true)}
+            className={`mb-3 flex w-full items-start gap-2 rounded-2xl border p-3 text-left transition ${
+              viewingSyllabus
+                ? 'border-amber-400 bg-amber-500/15 text-white'
+                : 'border-amber-400/25 bg-amber-950/20 text-amber-100 hover:border-amber-400/50'
+            }`}
+          >
+            <FileText className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+            <div>
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                Tổng hợp HK1 & HK2
+              </div>
+              <div className="mt-0.5 text-xs font-bold leading-snug text-white">
+                Đề cương Hệ thống Kiến thức Toán {selectedGrade}
+              </div>
+            </div>
+          </button>
+        )}
+
         {/* Lesson List */}
         <div className="space-y-2">
           {lessonsInGrade.map((lesson) => {
-            const selected = lesson.id === activeLesson.id;
+            const selected = !viewingSyllabus && lesson.id === activeLesson.id;
             const done = completedLessonIds.includes(lesson.id);
             return (
               <div
@@ -176,7 +210,7 @@ export function LessonCodexView() {
                   <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400">
                     {lesson.isCustom ? (
                       <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-amber-200">
-                        Markdown cá nhân
+                        Chuyên đề bổ sung
                       </span>
                     ) : (
                       <span>Bài {lesson.lessonNumber}</span>
@@ -210,11 +244,36 @@ export function LessonCodexView() {
           className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-2.5 text-xs font-extrabold text-white transition hover:brightness-110"
         >
           <FileText className="h-3.5 w-3.5" />
-          Tự sinh đề từ Markdown
+          Tự sinh Đề luyện tập Toán {selectedGrade}
         </Link>
       </aside>
 
       {/* Right Main Self-Study Article */}
+      {viewingSyllabus && activeSyllabus ? (
+        <article className="arcane-panel rounded-3xl p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1 text-xs font-bold text-amber-200 ring-1 ring-amber-400/35">
+                <FileText className="h-3.5 w-3.5" />
+                Đề cương Toàn khóa • Học kỳ I & Học kỳ II
+              </span>
+              <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
+                {activeSyllabus.title}
+              </h1>
+            </div>
+            <Link
+              href={`/generator?grade=${selectedGrade}`}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-xs font-extrabold text-white hover:brightness-110"
+            >
+              <Wand2 className="h-4 w-4" />
+              Sinh đề ôn từ Đề cương Toán {selectedGrade}
+            </Link>
+          </div>
+          <div className="mt-6">
+            <MarkdownRenderer markdown={activeSyllabus.content} />
+          </div>
+        </article>
+      ) : (
       <div className="space-y-6">
         {/* Lesson Header + Objectives + Long Markdown Body */}
         <article className="arcane-panel rounded-3xl p-6 md:p-8">
@@ -460,6 +519,7 @@ export function LessonCodexView() {
           </div>
         </section>
       </div>
+      )}
     </div>
   );
 }

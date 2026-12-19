@@ -164,10 +164,10 @@ export function CitadelDashboardView() {
                 <BookOpen className="h-6 w-6 text-violet-300" />
                 <div>
                   <div className="font-display font-bold text-white">
-                    Kho Bài giảng Tự học ({completedLessonIds.length}/12 bài đã xong)
+                    Kho Bài giảng Tự học ({completedLessonIds.length}/18 bài đã xong)
                   </div>
                   <div className="text-xs text-violet-100/80">
-                    Lý thuyết Markdown + KaTeX, 36 ví dụ chi tiết & 48 bài tập
+                    Đề cương HK1–HK2, 18 chuyên đề, 54 ví dụ chi tiết & 72 bài tập
                   </div>
                 </div>
               </div>

@@ -41,7 +41,8 @@ export function MarkdownExamGeneratorView({
 }: MarkdownExamGeneratorViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { character, grantRewards, saveCustomLesson } = useGameStore();
+  const { character, userRole, grantRewards, saveCustomLesson } = useGameStore();
+  const isAdmin = userRole === 'ADMIN';
 
   const rawGrade = Number(searchParams.get('grade'));
   const defaultGrade: 10 | 11 | 12 =
@@ -51,6 +52,7 @@ export function MarkdownExamGeneratorView({
   const paramLesson = searchParams.get('lesson');
 
   const [mode, setMode] = useState<'library' | 'custom_md'>('library');
+  const effectiveMode = isAdmin ? mode : 'library';
   const [grade, setGrade] = useState<10 | 11 | 12>(defaultGrade);
   const [selectedLessonIds, setSelectedLessonIds] = useState<string[]>(
     paramLesson ? [paramLesson] : [],
@@ -118,7 +120,7 @@ export function MarkdownExamGeneratorView({
             includeProcedural: true,
           });
     setGeneratedQuestions(qs);
-    setExamTitle(`Đề Tự sinh từ Tài liệu Markdown: ${parsed.title} (${qs.length} câu)`);
+    setExamTitle(`Đề Luyện tập Bổ sung: ${parsed.title} (${qs.length} câu)`);
     setAnswers({});
     setSubmitted(false);
   };
@@ -152,52 +154,53 @@ export function MarkdownExamGeneratorView({
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-200">
               <Wand2 className="h-3.5 w-3.5" />
-              Công cụ Tự sinh Đề & Biến đổi Tài liệu Markdown
+              Hệ thống Tự sinh Đề luyện tập THPT
             </div>
             <h1 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
-              Tự sinh Đề luyện tập từ Tài liệu Markdown
+              Tự sinh Đề luyện tập Toán học
             </h1>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              Sinh đề Toán 10–12 với số liệu mới ngẫu nhiên không giới hạn, hoặc dán / tải lên file{' '}
-              <code className="text-cyan-300">.md</code> của bạn để biến thành bài giảng và tự động tạo câu hỏi trắc nghiệm.
+              Chọn khối lớp, chuyên đề và số lượng câu hỏi — hệ thống tự động tạo đề luyện tập mới với công thức chuẩn, đáp án và lời giải chi tiết từng bước.
             </p>
           </div>
 
-          <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950/70 p-1.5">
-            <button
-              type="button"
-              onClick={() => setMode('library')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
-                mode === 'library'
-                  ? 'bg-violet-600 text-white'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <Sparkles className="h-4 w-4" />
-              Sinh đề Toán 10–12
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('custom_md')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
-                mode === 'custom_md'
-                  ? 'bg-cyan-400 text-slate-950'
-                  : 'text-slate-300 hover:text-white'
-              }`}
-            >
-              <FileText className="h-4 w-4" />
-              Nạp tài liệu .md riêng
-            </button>
-          </div>
+          {isAdmin && (
+            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950/70 p-1.5">
+              <button
+                type="button"
+                onClick={() => setMode('library')}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                  effectiveMode === 'library'
+                    ? 'bg-violet-600 text-white'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Sparkles className="h-4 w-4" />
+                Sinh đề Toán 10–12
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('custom_md')}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                  effectiveMode === 'custom_md'
+                    ? 'bg-rose-500 text-white'
+                    : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <FileText className="h-4 w-4" />
+                Quản trị Học liệu (.md)
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
-      {mode === 'library' ? (
+      {effectiveMode === 'library' ? (
         <section className="arcane-panel rounded-3xl p-6">
           <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <h2 className="font-display text-base font-bold text-white">
-                1. Chọn Khối lớp & Chuyên đề Bài giảng Markdown
+                1. Chọn Khối lớp & Chuyên đề Ôn tập
               </h2>
               <div className="mt-3 flex gap-2">
                 {([10, 11, 12] as const).map((g) => (
@@ -420,7 +423,7 @@ export function MarkdownExamGeneratorView({
             <button
               type="button"
               onClick={
-                mode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
+                effectiveMode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
               }
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
             >
@@ -531,7 +534,7 @@ export function MarkdownExamGeneratorView({
                 <button
                   type="button"
                   onClick={
-                    mode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
+                    effectiveMode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
                   }
                   className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-violet-500"
                 >

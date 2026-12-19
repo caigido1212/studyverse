@@ -527,6 +527,232 @@ Vậy $P(A) = \\frac{3}{6} = \\frac{1}{2}$.`,
       },
     ],
   },
+  {
+    id: 'math10_l5',
+    grade: 10,
+    chapterTitle: 'Chương VII: Phương pháp tọa độ trong mặt phẳng Oxy',
+    lessonNumber: 5,
+    title: 'Đường thẳng, Khoảng cách và Đường tròn trong Oxy',
+    estimatedMins: 24,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Viết được phương trình tham số và phương trình tổng quát của đường thẳng trong Oxy.',
+      'Vận dụng chính xác công thức khoảng cách từ một điểm đến đường thẳng.',
+      'Xác định tâm, bán kính và viết phương trình tiếp tuyến của đường tròn.',
+    ],
+    markdownContent: `## I. Đường thẳng trong mặt phẳng tọa độ $Oxy$
+- **Phương trình tổng quát:** $\\Delta: ax + by + c = 0$ nhận $\\vec{n} = (a; b)$ làm **vectơ pháp tuyến (VTPT)** và $\\vec{u} = (-b; a)$ làm **vectơ chỉ phương (VTCP)**.
+- **Khoảng cách từ điểm $M(x_0; y_0)$ đến đường thẳng $\\Delta: ax + by + c = 0$:**
+$$d(M, \\Delta) = \\frac{|ax_0 + by_0 + c|}{\\sqrt{a^2 + b^2}}$$
+
+## II. Đường tròn trong mặt phẳng tọa độ
+- **Dạng chính tắc:** $(x - a)^2 + (y - b)^2 = R^2$ có tâm $I(a; b)$ và bán kính $R$.
+- **Dạng tổng quát:** $x^2 + y^2 - 2ax - 2by + c = 0$ (điều kiện $a^2 + b^2 - c > 0$) có tâm $I(a; b)$ và bán kính:
+$$R = \\sqrt{a^2 + b^2 - c}$$`,
+    examples: [
+      {
+        id: 'ex_m10_5_1',
+        title: 'Ví dụ 1: Tính khoảng cách từ điểm đến đường thẳng',
+        problemMd: 'Tính khoảng cách từ $M(2; -1)$ đến đường thẳng $\\Delta: 3x - 4y + 5 = 0$.',
+        solutionMd: `$$d(M, \\Delta) = \\frac{|3(2) - 4(-1) + 5|}{\\sqrt{3^2 + (-4)^2}} = \\frac{|6 + 4 + 5|}{5} = \\frac{15}{5} = 3$$`,
+      },
+      {
+        id: 'ex_m10_5_2',
+        title: 'Ví dụ 2: Tìm tâm và bán kính đường tròn tổng quát',
+        problemMd: 'Tìm tâm $I$ và bán kính $R$ của đường tròn $(C): x^2 + y^2 - 6x + 4y - 12 = 0$.',
+        solutionMd: `Chia hệ số của $x, y$ cho $-2$ được $a = 3, b = -2 \\implies I(3; -2)$.
+Bán kính: $R = \\sqrt{3^2 + (-2)^2 - (-12)} = \\sqrt{9 + 4 + 12} = 5$.`,
+      },
+      {
+        id: 'ex_m10_5_3',
+        title: 'Ví dụ 3: Viết phương trình tổng quát đường thẳng qua 1 điểm và có VTPT',
+        problemMd: 'Viết phương trình tổng quát đường thẳng đi qua $A(1; 3)$ và có VTPT $\\vec{n} = (2; -5)$.',
+        solutionMd: `$$2(x - 1) - 5(y - 3) = 0 \\iff 2x - 5y + 13 = 0$$`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm10_l5_e1',
+        topicTag: 'duong_thang_oxy',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Vectơ pháp tuyến của đường thẳng Δ: 4x - 3y + 7 = 0 là:',
+        options: [
+          { id: 'a', label: 'A', text: '(4; -3)' },
+          { id: 'b', label: 'B', text: '(3; 4)' },
+          { id: 'c', label: 'C', text: '(4; 7)' },
+          { id: 'd', label: 'D', text: '(-3; 7)' },
+        ],
+        hint: 'Lấy hệ số trước x và y.',
+        correctOptionId: 'a',
+        explanation: 'Đường thẳng ax + by + c = 0 có VTPT n = (a; b) = (4; -3).',
+      },
+      {
+        id: 'm10_l5_e2',
+        topicTag: 'khoang_cach_oxy',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Khoảng cách từ gốc tọa độ O(0; 0) đến đường thẳng Δ: 3x + 4y - 10 = 0 bằng:',
+        formula: 'd(O, \\Delta) = \\frac{|-10|}{\\sqrt{3^2 + 4^2}}',
+        options: [
+          { id: 'a', label: 'A', text: '2' },
+          { id: 'b', label: 'B', text: '10' },
+          { id: 'c', label: 'C', text: '5' },
+          { id: 'd', label: 'D', text: '2,5' },
+        ],
+        hint: 'Tính |-10| / 5.',
+        correctOptionId: 'a',
+        explanation: 'd(O, Δ) = 10 / 5 = 2.',
+      },
+      {
+        id: 'm10_l5_e3',
+        topicTag: 'duong_tron_oxy',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Tâm I và bán kính R của đường tròn (x - 2)² + (y + 5)² = 36 là:',
+        options: [
+          { id: 'a', label: 'A', text: 'I(2; -5), R = 6' },
+          { id: 'b', label: 'B', text: 'I(-2; 5), R = 6' },
+          { id: 'c', label: 'C', text: 'I(2; -5), R = 36' },
+          { id: 'd', label: 'D', text: 'I(-2; -5), R = 6' },
+        ],
+        hint: 'Đổi dấu trong ngoặc và lấy căn bậc hai của 36.',
+        correctOptionId: 'a',
+        explanation: 'Tâm I(2; -5) và bán kính R = √36 = 6.',
+      },
+      {
+        id: 'm10_l5_e4',
+        topicTag: 'duong_tron_oxy',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Bán kính của đường tròn x² + y² - 4x - 2y - 4 = 0 là:',
+        options: [
+          { id: 'a', label: 'A', text: '3' },
+          { id: 'b', label: 'B', text: '9' },
+          { id: 'c', label: 'C', text: '4' },
+          { id: 'd', label: 'D', text: '2' },
+        ],
+        hint: 'a = 2, b = 1, c = -4 → R = √(a² + b² - c).',
+        correctOptionId: 'a',
+        explanation: 'R = √(4 + 1 - (-4)) = √9 = 3.',
+      },
+    ],
+  },
+  {
+    id: 'math10_l6',
+    grade: 10,
+    chapterTitle: 'Chương VII & Hệ bậc nhất ba ẩn: Ba đường Conic và Nhị thức Newton',
+    lessonNumber: 6,
+    title: 'Ba đường Conic (Elip, Hypebol, Parabol) và Nhị thức Newton',
+    estimatedMins: 22,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Nhận diện phương trình chính tắc của Elip, Hypebol và Parabol.',
+      'Tính chính xác tiêu cự, độ dài trục lớn, trục nhỏ và đường chuẩn của các đường Conic.',
+      'Khai triển Nhị thức Newton (a + b)ⁿ với n = 4, n = 5 và tìm hệ số số hạng.',
+    ],
+    markdownContent: `## I. Phương trình chính tắc của Ba đường Conic
+- **Đường Elip $(E)$:** $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$ ($a > b > 0$), tiêu cự $2c = 2\\sqrt{a^2 - b^2}$, trục lớn $2a$, trục nhỏ $2b$.
+- **Đường Hypebol $(H)$:** $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ ($a, b > 0$), tiêu cự $2c = 2\\sqrt{a^2 + b^2}$, trục thực $2a$, trục ảo $2b$.
+- **Đường Parabol $(P)$:** $y^2 = 2px$ ($p > 0$), tiêu điểm $F\\left(\\frac{p}{2}; 0\\right)$ và đường chuẩn $\\Delta: x = -\\frac{p}{2}$.
+
+## II. Khai triển Nhị thức Newton ($n = 4, 5$)
+$$(a + b)^4 = C_4^0 a^4 + C_4^1 a^3 b + C_4^2 a^2 b^2 + C_4^3 a b^3 + C_4^4 b^4$$
+$$(a + b)^5 = a^5 + 5a^4b + 10a^3b^2 + 10a^2b^3 + 5ab^4 + b^5$$`,
+    examples: [
+      {
+        id: 'ex_m10_6_1',
+        title: 'Ví dụ 1: Tìm tiêu cự và trục lớn của Elip',
+        problemMd: 'Cho Elip $(E): \\frac{x^2}{25} + \\frac{y^2}{9} = 1$. Tìm độ dài trục lớn và tiêu cự.',
+        solutionMd: `Ta có $a^2 = 25 \\implies a = 5$ và $b^2 = 9 \\implies b = 3$.
+- Độ dài trục lớn: $2a = 10$.
+- $c = \\sqrt{a^2 - b^2} = \\sqrt{25 - 9} = 4 \\implies$ tiêu cự $2c = 8$.`,
+      },
+      {
+        id: 'ex_m10_6_2',
+        title: 'Ví dụ 2: Tìm tiêu điểm và đường chuẩn của Parabol',
+        problemMd: 'Cho Parabol $(P): y^2 = 8x$. Tìm tọa độ tiêu điểm $F$ và phương trình đường chuẩn.',
+        solutionMd: `Ta có $2p = 8 \\implies p = 4$.
+- Tiêu điểm $F\\left(\\frac{p}{2}; 0\\right) = (2; 0)$.
+- Đường chuẩn: $x = -\\frac{p}{2} = -2$.`,
+      },
+      {
+        id: 'ex_m10_6_3',
+        title: 'Ví dụ 3: Tìm hệ số trong khai triển Nhị thức Newton',
+        problemMd: 'Tìm hệ số của $x^2$ trong khai triển $(x + 2)^4$.',
+        solutionMd: `Số hạng chứa $x^2$ là $C_4^2 x^2 \\cdot 2^2 = 6 \\cdot 4 x^2 = 24x^2$. Vậy hệ số là $24$.`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm10_l6_e1',
+        topicTag: 'elip',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Tiêu cự của Elip (E): x²/169 + y²/144 = 1 bằng:',
+        formula: '\\frac{x^2}{169} + \\frac{y^2}{144} = 1',
+        options: [
+          { id: 'a', label: 'A', text: '10' },
+          { id: 'b', label: 'B', text: '5' },
+          { id: 'c', label: 'C', text: '26' },
+          { id: 'd', label: 'D', text: '24' },
+        ],
+        hint: 'c = √(169 - 144) = 5 → tiêu cự là 2c.',
+        correctOptionId: 'a',
+        explanation: 'c = 5 nên tiêu cự 2c = 10.',
+      },
+      {
+        id: 'm10_l6_e2',
+        topicTag: 'parabol_conic',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Đường chuẩn của Parabol (P): y² = 12x là:',
+        options: [
+          { id: 'a', label: 'A', text: 'x = -3' },
+          { id: 'b', label: 'B', text: 'x = 3' },
+          { id: 'c', label: 'C', text: 'x = -6' },
+          { id: 'd', label: 'D', text: 'y = -3' },
+        ],
+        hint: '2p = 12 ⇒ p = 6 ⇒ đường chuẩn x = -p/2.',
+        correctOptionId: 'a',
+        explanation: 'p = 6 nên x = -6/2 = -3.',
+      },
+      {
+        id: 'm10_l6_e3',
+        topicTag: 'hypebol',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Tiêu cự của Hypebol (H): x²/9 - y²/16 = 1 bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '10' },
+          { id: 'b', label: 'B', text: '5' },
+          { id: 'c', label: 'C', text: '6' },
+          { id: 'd', label: 'D', text: '8' },
+        ],
+        hint: 'Với Hypebol: c² = a² + b² = 9 + 16 = 25.',
+        correctOptionId: 'a',
+        explanation: 'c = 5 ⇒ tiêu cự 2c = 10.',
+      },
+      {
+        id: 'm10_l6_e4',
+        topicTag: 'nhi_thuc_newton',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Khai triển (a + b)⁵ có tất cả bao nhiêu số hạng?',
+        options: [
+          { id: 'a', label: 'A', text: '6 số hạng' },
+          { id: 'b', label: 'B', text: '5 số hạng' },
+          { id: 'c', label: 'C', text: '4 số hạng' },
+          { id: 'd', label: 'D', text: '10 số hạng' },
+        ],
+        hint: 'Khai triển (a + b)ⁿ luôn có n + 1 số hạng.',
+        correctOptionId: 'a',
+        explanation: 'Với n = 5, khai triển có 5 + 1 = 6 số hạng.',
+      },
+    ],
+  },
 
   // ==================== TOÁN LỚP 11 ====================
   {
@@ -1000,6 +1226,229 @@ $$y' = \\frac{2(-3) - 1 \\cdot 1}{(x - 3)^2} = \\frac{-7}{(x - 3)^2}$$`,
       },
     ],
   },
+  {
+    id: 'math11_l5',
+    grade: 11,
+    chapterTitle: 'Chương IV & VII: Quan hệ Song song và Vuông góc trong Không gian',
+    lessonNumber: 5,
+    title: 'Quan hệ Song song, Vuông góc và Khoảng cách Không gian',
+    estimatedMins: 24,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Phân biệt vị trí tương đối của đường thẳng và mặt phẳng trong không gian.',
+      'Vận dụng dấu hiệu nhận biết đường thẳng vuông góc với mặt phẳng và định lý ba đường vuông góc.',
+      'Tính được khoảng cách từ điểm đến mặt phẳng trong hình chóp cơ bản.',
+    ],
+    markdownContent: `## I. Vị trí tương đối và Quan hệ Song song
+- Hai đường thẳng phân biệt trong không gian có 3 vị trí: **song song**, **cắt nhau** (đồng phẳng), hoặc **chéo nhau** (không đồng phẳng).
+- Đường thẳng $d \\not\\subset (P)$ song song với $(P)$ nếu $d$ song song với một đường thẳng $a \\subset (P)$.
+
+## II. Đường thẳng vuông góc với Mặt phẳng
+Đường thẳng $d \\perp (P)$ khi và chỉ khi $d$ vuông góc với **hai đường thẳng cắt nhau** nằm trong $(P)$:
+$$\\begin{cases} d \\perp a, \\; d \\perp b \\\\ a, b \\subset (P) \\text{ và } a \\cap b = \\{O\\} \\end{cases} \\implies d \\perp (P)$$
+- **Hệ quả quan trọng:** Nếu $d \\perp (P)$ thì $d$ vuông góc với **mọi đường thẳng** nằm trong $(P)$.`,
+    examples: [
+      {
+        id: 'ex_m11_5_1',
+        title: 'Ví dụ 1: Chứng minh đường thẳng vuông góc với mặt phẳng',
+        problemMd: 'Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$ và tam giác $ABC$ vuông tại $B$. Chứng minh $BC \\perp (SAB)$.',
+        solutionMd: `Ta có:
+- $BC \\perp AB$ (vì tam giác $ABC$ vuông tại $B$).
+- $BC \\perp SA$ (vì $SA \\perp (ABC)$ và $BC \\subset (ABC)$).
+- $AB$ và $SA$ cắt nhau tại $A$ trong $(SAB)$.
+Suy ra $BC \\perp (SAB)$.`,
+      },
+      {
+        id: 'ex_m11_5_2',
+        title: 'Ví dụ 2: Tính góc giữa cạnh bên và mặt đáy',
+        problemMd: 'Cho hình chóp $S.ABC$ có $SA \\perp (ABC)$, $SA = a$ và $AB = a$. Tính góc giữa $SB$ và mặt phẳng $(ABC)$.',
+        solutionMd: `Hình chiếu vuông góc của $SB$ lên $(ABC)$ là $AB$.
+Góc giữa $SB$ và $(ABC)$ là $\\widehat{SBA}$.
+Xét tam giác vuông $SAB$ có $\\tan(\\widehat{SBA}) = \\frac{SA}{AB} = \\frac{a}{a} = 1 \\implies \\widehat{SBA} = 45^\\circ$.`,
+      },
+      {
+        id: 'ex_m11_5_3',
+        title: 'Ví dụ 3: Khoảng cách từ đỉnh đến mặt đáy',
+        problemMd: 'Cho hình lập phương $ABCD.A\'B\'C\'D\'$ cạnh $a = 5$. Tính khoảng cách từ $A\'$ đến mặt phẳng $(ABCD)$.',
+        solutionMd: `Vì $AA' \\perp (ABCD)$ nên khoảng cách từ $A'$ đến $(ABCD)$ chính bằng độ dài $AA' = 5$.`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm11_l5_e1',
+        topicTag: 'khong_gian_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Điều kiện đủ để đường thẳng d vuông góc với mặt phẳng (P) là d vuông góc với:',
+        options: [
+          { id: 'a', label: 'A', text: 'Hai đường thẳng cắt nhau nằm trong (P)' },
+          { id: 'b', label: 'B', text: 'Hai đường thẳng song song nằm trong (P)' },
+          { id: 'c', label: 'C', text: 'Một đường thẳng bất kỳ nằm trong (P)' },
+          { id: 'd', label: 'D', text: 'Hai đường thẳng chéo nhau ngoài (P)' },
+        ],
+        hint: 'Hai đường thẳng trong (P) bắt buộc phải cắt nhau.',
+        correctOptionId: 'a',
+        explanation: 'd ⊥ (P) khi d vuông góc với hai đường thẳng cắt nhau nằm trong (P).',
+      },
+      {
+        id: 'm11_l5_e2',
+        topicTag: 'khong_gian_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Cho hình chóp S.ABCD có SA ⊥ (ABCD), đáy ABCD là hình vuông. Khẳng định nào đúng?',
+        options: [
+          { id: 'a', label: 'A', text: 'BC ⊥ (SAB)' },
+          { id: 'b', label: 'B', text: 'AC ⊥ (SAB)' },
+          { id: 'c', label: 'C', text: 'BD ⊥ (SAB)' },
+          { id: 'd', label: 'D', text: 'SC ⊥ (ABCD)' },
+        ],
+        hint: 'BC vuông góc với cả AB và SA.',
+        correctOptionId: 'a',
+        explanation: 'BC ⊥ AB và BC ⊥ SA ⇒ BC ⊥ (SAB).',
+      },
+      {
+        id: 'm11_l5_e3',
+        topicTag: 'goc_khong_gian',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Cho hình lập phương cạnh a. Góc giữa hai đường thẳng AB và A\'D\' bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '90°' },
+          { id: 'b', label: 'B', text: '45°' },
+          { id: 'c', label: 'C', text: '60°' },
+          { id: 'd', label: 'D', text: '0°' },
+        ],
+        hint: 'A\'D\' song song với AD, mà AB ⊥ AD.',
+        correctOptionId: 'a',
+        explanation: 'Vì A\'D\' // AD nên góc(AB, A\'D\') = góc(AB, AD) = 90°.',
+      },
+      {
+        id: 'm11_l5_e4',
+        topicTag: 'khoang_cach_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Hình chóp S.ABC có SA ⊥ (ABC) và SA = 6. Khoảng cách từ S đến mặt phẳng (ABC) bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '6' },
+          { id: 'b', label: 'B', text: '3' },
+          { id: 'c', label: 'C', text: '12' },
+          { id: 'd', label: 'D', text: '2' },
+        ],
+        hint: 'SA là đường cao hạ từ S xuống (ABC).',
+        correctOptionId: 'a',
+        explanation: 'Vì SA ⊥ (ABC) nên d(S, (ABC)) = SA = 6.',
+      },
+    ],
+  },
+  {
+    id: 'math11_l6',
+    grade: 11,
+    chapterTitle: 'Chương VIII: Các quy tắc tính Xác suất',
+    lessonNumber: 6,
+    title: 'Biến cố Xung khắc, Độc lập và Quy tắc Cộng – Nhân Xác suất',
+    estimatedMins: 18,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Phân biệt chính xác hai biến cố xung khắc và hai biến cố độc lập.',
+      'Vận dụng thành thạo công thức cộng tổng quát và quy tắc nhân xác suất.',
+    ],
+    markdownContent: `## I. Quy tắc Cộng Xác suất
+- **Công thức tổng quát** cho hai biến cố $A, B$ bất kỳ:
+$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$$
+- Nếu $A$ và $B$ **xung khắc** ($A \\cap B = \\emptyset$) thì $P(A \\cup B) = P(A) + P(B)$.
+
+## II. Biến cố Độc lập và Quy tắc Nhân
+Hai biến cố $A$ và $B$ gọi là **độc lập** nếu việc xảy ra hay không xảy ra của biến cố này không làm ảnh hưởng đến xác suất xảy ra của biến cố kia. Khi đó:
+$$P(A \\cap B) = P(A) \\cdot P(B)$$`,
+    examples: [
+      {
+        id: 'ex_m11_6_1',
+        title: 'Ví dụ 1: Quy tắc nhân hai biến cố độc lập',
+        problemMd: 'Hai xạ thủ độc lập cùng bắn vào bia với xác suất trúng lần lượt là $0{,}7$ và $0{,}8$. Tính xác suất cả hai đều bắn trúng.',
+        solutionMd: `Vì hai biến cố độc lập nên $P(A \\cap B) = 0{,}7 \\times 0{,}8 = 0{,}56$.`,
+      },
+      {
+        id: 'ex_m11_6_2',
+        title: 'Ví dụ 2: Tính xác suất ít nhất một người bắn trúng',
+        problemMd: 'Với dữ kiện ở Ví dụ 1, tính xác suất có ít nhất một người bắn trúng bia.',
+        solutionMd: `$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B) = 0{,}7 + 0{,}8 - 0{,}56 = 0{,}94$$`,
+      },
+      {
+        id: 'ex_m11_6_3',
+        title: 'Ví dụ 3: Quy tắc cộng cho biến cố xung khắc',
+        problemMd: 'Cho hai biến cố xung khắc $A, B$ với $P(A) = 0{,}35$ và $P(B) = 0{,}4$. Tính $P(A \\cup B)$.',
+        solutionMd: `Vì $A, B$ xung khắc nên $P(A \\cup B) = 0{,}35 + 0{,}4 = 0{,}75$.`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm11_l6_e1',
+        topicTag: 'xac_suat_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Cho hai biến cố độc lập A và B với P(A) = 0,5 và P(B) = 0,4. Tính P(A ∩ B):',
+        options: [
+          { id: 'a', label: 'A', text: '0,2' },
+          { id: 'b', label: 'B', text: '0,9' },
+          { id: 'c', label: 'C', text: '0,1' },
+          { id: 'd', label: 'D', text: '0,7' },
+        ],
+        hint: 'Nhân P(A) × P(B).',
+        correctOptionId: 'a',
+        explanation: 'P(A ∩ B) = 0,5 × 0,4 = 0,2.',
+      },
+      {
+        id: 'm11_l6_e2',
+        topicTag: 'xac_suat_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Cho P(A) = 0,6, P(B) = 0,5 và P(A ∩ B) = 0,2. Tính P(A ∪ B):',
+        options: [
+          { id: 'a', label: 'A', text: '0,9' },
+          { id: 'b', label: 'B', text: '1,1' },
+          { id: 'c', label: 'C', text: '0,3' },
+          { id: 'd', label: 'D', text: '0,8' },
+        ],
+        hint: 'P(A ∪ B) = P(A) + P(B) - P(A ∩ B).',
+        correctOptionId: 'a',
+        explanation: '0,6 + 0,5 - 0,2 = 0,9.',
+      },
+      {
+        id: 'm11_l6_e3',
+        topicTag: 'xac_suat_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Hai biến cố A và B xung khắc, P(A) = 0,3 và P(B) = 0,45. Giá trị P(A ∪ B) là:',
+        options: [
+          { id: 'a', label: 'A', text: '0,75' },
+          { id: 'b', label: 'B', text: '0,135' },
+          { id: 'c', label: 'C', text: '0,15' },
+          { id: 'd', label: 'D', text: '0,615' },
+        ],
+        hint: 'Với biến cố xung khắc, P(A ∩ B) = 0.',
+        correctOptionId: 'a',
+        explanation: 'P(A ∪ B) = 0,3 + 0,45 = 0,75.',
+      },
+      {
+        id: 'm11_l6_e4',
+        topicTag: 'xac_suat_11',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Tung đồng thời hai đồng xu cân đối. Xác suất để cả hai đồng xu đều ra mặt ngửa là:',
+        options: [
+          { id: 'a', label: 'A', text: '1/4' },
+          { id: 'b', label: 'B', text: '1/2' },
+          { id: 'c', label: 'C', text: '3/4' },
+          { id: 'd', label: 'D', text: '1/3' },
+        ],
+        hint: 'Hai lần tung độc lập: (1/2) × (1/2).',
+        correctOptionId: 'a',
+        explanation: 'P = 0,5 × 0,5 = 1/4.',
+      },
+    ],
+  },
 
   // ==================== TOÁN LỚP 12 ====================
   {
@@ -1452,6 +1901,225 @@ $$P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)}, \\qquad P(A \\cap B) = P(B) \\cdot 
         hint: 'Chia 0,28 cho 0,7.',
         correctOptionId: 'a',
         explanation: 'P(A | B) = 0,28 / 0,7 = 0,4.',
+      },
+    ],
+  },
+  {
+    id: 'math12_l5',
+    grade: 12,
+    chapterTitle: 'Hình học Không gian: Thể tích Khối đa diện',
+    lessonNumber: 5,
+    title: 'Thể tích Khối chóp, Khối lăng trụ và Tỉ số Thể tích',
+    estimatedMins: 22,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Áp dụng chính xác công thức thể tích khối chóp và khối lăng trụ.',
+      'Vận dụng công thức tỉ số thể tích khối chóp tam giác (Định lý Simson).',
+    ],
+    markdownContent: `## I. Công thức Thể tích Khối đa diện
+- **Thể tích khối lăng trụ** (gồm hình hộp, lập phương):
+$$V_{\\text{lăng trụ}} = S_{\\text{đáy}} \\cdot h$$
+- **Thể tích khối chóp:**
+$$V_{\\text{chóp}} = \\frac{1}{3} \\cdot S_{\\text{đáy}} \\cdot h$$
+
+## II. Tỉ số Thể tích Khối chóp tam giác
+Trên các cạnh $SA, SB, SC$ lấy $A', B', C'$ tương ứng:
+$$\\frac{V_{S.A'B'C'}}{V_{S.ABC}} = \\frac{SA'}{SA} \\cdot \\frac{SB'}{SB} \\cdot \\frac{SC'}{SC}$$`,
+    examples: [
+      {
+        id: 'ex_m12_5_1',
+        title: 'Ví dụ 1: Tính thể tích khối chóp cơ bản',
+        problemMd: 'Cho khối chóp có diện tích đáy $S = 18$ và chiều cao $h = 5$. Tính thể tích khối chóp.',
+        solutionMd: `$$V = \\frac{1}{3} \\cdot 18 \\cdot 5 = 30$$`,
+      },
+      {
+        id: 'ex_m12_5_2',
+        title: 'Ví dụ 2: Tính thể tích khối lăng trụ đứng',
+        problemMd: 'Khối lăng trụ đứng có đáy là tam giác vuông cạnh góc vuông $3$ và $4$, chiều cao $h = 7$. Tính thể tích.',
+        solutionMd: `Diện tích đáy $S = \\frac{1}{2} \\cdot 3 \\cdot 4 = 6 \\implies V = 6 \\cdot 7 = 42$.`,
+      },
+      {
+        id: 'ex_m12_5_3',
+        title: 'Ví dụ 3: Tỉ số thể tích khi lấy trung điểm cạnh bên',
+        problemMd: 'Gọi $M, N, P$ lần lượt là trung điểm của $SA, SB, SC$. Tính tỉ số $\\frac{V_{S.MNP}}{V_{S.ABC}}$.',
+        solutionMd: `$$\\frac{V_{S.MNP}}{V_{S.ABC}} = \\frac{1}{2} \\cdot \\frac{1}{2} \\cdot \\frac{1}{2} = \\frac{1}{8}$$`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm12_l5_e1',
+        topicTag: 'the_tich_chop',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Khối chóp có diện tích đáy B = 15 và chiều cao h = 4 có thể tích bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '20' },
+          { id: 'b', label: 'B', text: '60' },
+          { id: 'c', label: 'C', text: '30' },
+          { id: 'd', label: 'D', text: '15' },
+        ],
+        hint: 'V = (1/3) · B · h.',
+        correctOptionId: 'a',
+        explanation: 'V = (1/3) × 15 × 4 = 20.',
+      },
+      {
+        id: 'm12_l5_e2',
+        topicTag: 'the_tich_lang_tru',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Khối lăng trụ có diện tích đáy B = 12 và chiều cao h = 5 có thể tích bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '60' },
+          { id: 'b', label: 'B', text: '20' },
+          { id: 'c', label: 'C', text: '30' },
+          { id: 'd', label: 'D', text: '17' },
+        ],
+        hint: 'Khối lăng trụ không có hệ số 1/3: V = B · h.',
+        correctOptionId: 'a',
+        explanation: 'V = 12 × 5 = 60.',
+      },
+      {
+        id: 'm12_l5_e3',
+        topicTag: 'ti_so_the_tich',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Khối chóp S.ABC có thể tích V = 24. Gọi M là trung điểm SA. Thể tích khối chóp M.ABC bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '12' },
+          { id: 'b', label: 'B', text: '6' },
+          { id: 'c', label: 'C', text: '8' },
+          { id: 'd', label: 'D', text: '16' },
+        ],
+        hint: 'Chiều cao giảm một nửa, đáy giữ nguyên.',
+        correctOptionId: 'a',
+        explanation: 'V(M.ABC) = (1/2) V(S.ABC) = 12.',
+      },
+      {
+        id: 'm12_l5_e4',
+        topicTag: 'the_tich_lap_phuong',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Thể tích khối lập phương có cạnh bằng 3 là:',
+        options: [
+          { id: 'a', label: 'A', text: '27' },
+          { id: 'b', label: 'B', text: '9' },
+          { id: 'c', label: 'C', text: '18' },
+          { id: 'd', label: 'D', text: '54' },
+        ],
+        hint: 'V = a³.',
+        correctOptionId: 'a',
+        explanation: 'V = 3³ = 27.',
+      },
+    ],
+  },
+  {
+    id: 'math12_l6',
+    grade: 12,
+    chapterTitle: 'Hình học Không gian: Khối tròn xoay (Nón, Trụ, Cầu)',
+    lessonNumber: 6,
+    title: 'Diện tích và Thể tích Khối Nón, Khối Trụ, Khối Cầu',
+    estimatedMins: 20,
+    rewardXp: 50,
+    rewardGold: 25,
+    objectives: [
+      'Ghi nhớ hệ thống công thức diện tích xung quanh và thể tích của Nón, Trụ, Cầu.',
+      'Vận dụng giải các bài toán thực tế tính vật liệu và dung tích.',
+    ],
+    markdownContent: `## I. Bảng Công thức Ba Khối tròn xoay
+- **Khối Nón** (bán kính $r$, chiều cao $h$, đường sinh $l = \\sqrt{r^2 + h^2}$):
+$$S_{xq} = \\pi r l, \\qquad V_{\\text{nón}} = \\frac{1}{3}\\pi r^2 h$$
+- **Khối Trụ** (bán kính $r$, chiều cao $h$):
+$$S_{xq} = 2\\pi r h, \\qquad V_{\\text{trụ}} = \\pi r^2 h$$
+- **Khối Cầu** (bán kính $R$):
+$$S_{\\text{cầu}} = 4\\pi R^2, \\qquad V_{\\text{cầu}} = \\frac{4}{3}\\pi R^3$$`,
+    examples: [
+      {
+        id: 'ex_m12_6_1',
+        title: 'Ví dụ 1: Tính diện tích xung quanh và thể tích hình nón',
+        problemMd: 'Cho hình nón có bán kính đáy $r = 3$ và chiều cao $h = 4$. Tính $S_{xq}$ và $V$.',
+        solutionMd: `Đường sinh $l = \\sqrt{3^2 + 4^2} = 5$.
+- $S_{xq} = \\pi r l = 15\\pi$.
+- $V = \\frac{1}{3}\\pi r^2 h = \\frac{1}{3}\\pi (9)(4) = 12\\pi$.`,
+      },
+      {
+        id: 'ex_m12_6_2',
+        title: 'Ví dụ 2: Tính thể tích khối trụ',
+        problemMd: 'Khối trụ có bán kính đáy $r = 2$ và chiều cao $h = 5$. Tính thể tích $V$.',
+        solutionMd: `$$V = \\pi r^2 h = \\pi (2^2)(5) = 20\\pi$$`,
+      },
+      {
+        id: 'ex_m12_6_3',
+        title: 'Ví dụ 3: Tính diện tích và thể tích mặt cầu',
+        problemMd: 'Cho mặt cầu có bán kính $R = 3$. Tính diện tích mặt cầu và thể tích khối cầu.',
+        solutionMd: `- $S = 4\\pi R^2 = 36\\pi$.
+- $V = \\frac{4}{3}\\pi R^3 = 36\\pi$.`,
+      },
+    ],
+    exercises: [
+      {
+        id: 'm12_l6_e1',
+        topicTag: 'khoi_non',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Khối nón có bán kính đáy r = 3 và chiều cao h = 5 có thể tích bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '15π' },
+          { id: 'b', label: 'B', text: '45π' },
+          { id: 'c', label: 'C', text: '30π' },
+          { id: 'd', label: 'D', text: '9π' },
+        ],
+        hint: 'V = (1/3)πr²h.',
+        correctOptionId: 'a',
+        explanation: 'V = (1/3)π(9)(5) = 15π.',
+      },
+      {
+        id: 'm12_l6_e2',
+        topicTag: 'khoi_tru',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Diện tích xung quanh của hình trụ có bán kính đáy r = 4 và chiều cao h = 3 là:',
+        options: [
+          { id: 'a', label: 'A', text: '24π' },
+          { id: 'b', label: 'B', text: '12π' },
+          { id: 'c', label: 'C', text: '48π' },
+          { id: 'd', label: 'D', text: '16π' },
+        ],
+        hint: 'S_xq = 2πrh.',
+        correctOptionId: 'a',
+        explanation: 'S_xq = 2π(4)(3) = 24π.',
+      },
+      {
+        id: 'm12_l6_e3',
+        topicTag: 'khoi_cau',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: 'Thể tích của khối cầu có bán kính R = 3 là:',
+        options: [
+          { id: 'a', label: 'A', text: '36π' },
+          { id: 'b', label: 'B', text: '12π' },
+          { id: 'c', label: 'C', text: '27π' },
+          { id: 'd', label: 'D', text: '108π' },
+        ],
+        hint: 'V = (4/3)πR³.',
+        correctOptionId: 'a',
+        explanation: 'V = (4/3)π(27) = 36π.',
+      },
+      {
+        id: 'm12_l6_e4',
+        topicTag: 'khoi_non',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 2,
+        prompt: 'Hình nón có bán kính đáy r = 6 và chiều cao h = 8 có độ dài đường sinh l bằng:',
+        options: [
+          { id: 'a', label: 'A', text: '10' },
+          { id: 'b', label: 'B', text: '14' },
+          { id: 'c', label: 'C', text: '12' },
+          { id: 'd', label: 'D', text: '2√7' },
+        ],
+        hint: 'l = √(r² + h²).',
+        correctOptionId: 'a',
+        explanation: 'l = √(36 + 64) = 10.',
       },
     ],
   },

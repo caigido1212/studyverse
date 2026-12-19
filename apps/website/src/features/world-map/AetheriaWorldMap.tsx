@@ -392,16 +392,25 @@ export function AetheriaWorldMap() {
                 Hệ thống Bài giảng Chi tiết, Ví dụ có Lời giải & Bài tập Tự luyện
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Mỗi bài giảng gồm lý thuyết chuẩn Markdown + KaTeX, 3 ví dụ giải chi tiết từng bước và 4 bài tập tự luyện chấm điểm ngay.
+                Mỗi bài giảng gồm lý thuyết trọng tâm chuẩn chương trình GDPT 2018, 3 ví dụ giải chi tiết từng bước và 4 bài tập tự luyện chấm điểm ngay.
               </p>
             </div>
-            <Link
-              href={`/generator?grade=${hsGrade}`}
-              className="inline-flex items-center gap-1.5 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-extrabold text-cyan-200 hover:bg-cyan-500/25"
-            >
-              <FileText className="h-4 w-4" />
-              Nạp tài liệu .md & Tự sinh đề
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href={`/learn?grade=${hsGrade}&view=syllabus`}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-2 text-xs font-extrabold text-amber-200 hover:bg-amber-500/25"
+              >
+                <FileText className="h-4 w-4" />
+                Đề cương HK1 & HK2 Toán {hsGrade}
+              </Link>
+              <Link
+                href={`/generator?grade=${hsGrade}`}
+                className="inline-flex items-center gap-1.5 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-extrabold text-cyan-200 hover:bg-cyan-500/25"
+              >
+                <Wand2 className="h-4 w-4" />
+                Tự sinh Đề luyện tập
+              </Link>
+            </div>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
@@ -419,7 +428,7 @@ export function AetheriaWorldMap() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <span className="rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[10px] font-extrabold text-violet-200">
-                        {lesson.isCustom ? 'Markdown cá nhân' : `Bài ${lesson.lessonNumber}`}
+                        {lesson.isCustom ? 'Chuyên đề bổ sung' : `Bài ${lesson.lessonNumber}`}
                       </span>
                       {done && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
                     </div>

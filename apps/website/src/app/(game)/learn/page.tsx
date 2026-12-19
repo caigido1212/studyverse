@@ -1,7 +1,10 @@
 import { Suspense } from 'react';
 import { LessonCodexView } from '@/features/learning/LessonCodexView';
+import { loadGradeSyllabusDocs } from '@/lib/loadSyllabusServer';
 
 export default function LearnPage() {
+  const syllabusDocs = loadGradeSyllabusDocs();
+
   return (
     <Suspense
       fallback={
@@ -10,7 +13,7 @@ export default function LearnPage() {
         </div>
       }
     >
-      <LessonCodexView />
+      <LessonCodexView syllabusDocs={syllabusDocs} />
     </Suspense>
   );
 }

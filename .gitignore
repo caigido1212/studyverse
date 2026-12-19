@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 .pnpm-store/
-
+tai_lieu_markdown/
 # Next.js & Build Outputs
 .next/
 dist/
