@@ -477,40 +477,46 @@ export function parseCustomMarkdownToStudyPack(rawMarkdown: string): ParsedMarkd
     qaMatch = qaBlockRegex.exec(normalized);
   }
 
-  // 4. Auto-generate definition questions from "- **Term**: Definition" bullet points
-  const defRegex = /^[-*]\s+\*\*([^*]{2,60})\*\*\s*[:：-]\s*(.{12,240})$/gm;
+  // 4. Auto-generate definition questions from "- **Term**: Def" or "*   **Term:** Def"
+  const defRegex = /^\s*[-*]\s+\*\*([^*]{2,70}?)\s*[:：]?\*\*\s*[:：-]?\s*(.{15,320})$/gm;
   const definitions: { term: string; def: string }[] = [];
   let defMatch = defRegex.exec(normalized);
   while (defMatch) {
-    definitions.push({ term: defMatch[1].trim(), def: defMatch[2].trim() });
+    const cleanTerm = defMatch[1].replace(/[:：]+$/, '').trim();
+    const cleanDef = defMatch[2].trim();
+    if (cleanTerm.length >= 2 && cleanDef.length >= 15) {
+      definitions.push({ term: cleanTerm, def: cleanDef });
+    }
     defMatch = defRegex.exec(normalized);
   }
 
-  definitions.forEach((item, idx) => {
-    const otherDefs = definitions
-      .filter((_, j) => j !== idx)
-      .map((d) => d.def);
-    const fallbackDistractors = [
-      'Khái niệm chỉ áp dụng cho các số nguyên âm và không liên quan đến điều kiện xác định.',
-      'Quy tắc đảo ngược hoàn toàn kết luận ban đầu mà không cần kiểm tra giả thiết.',
-      'Trường hợp ngoại lệ chỉ đúng khi tất cả các hệ số của bài toán đều bằng 0.',
-    ];
-    const { options, correctOptionId } = buildChoiceOptions(item.def, [
-      ...otherDefs,
-      ...fallbackDistractors,
-    ]);
-    questions.push({
-      id: `md_def_${Date.now()}_${idx}`,
-      topicTag: 'khai_niem_markdown',
-      type: QuestionType.SINGLE_CHOICE,
-      difficulty: 1,
-      prompt: `Theo tài liệu "${title}", phát biểu nào mô tả đúng về "${item.term}"?`,
-      options,
-      correctOptionId,
-      hint: `Tra cứu mục có chứa cụm từ "${item.term}" trong tài liệu Markdown.`,
-      explanation: `Theo tài liệu: ${item.term} — ${item.def}`,
+  shuffle(definitions)
+    .slice(0, 8)
+    .forEach((item, idx) => {
+      const otherDefs = definitions
+        .filter((d) => d.term !== item.term)
+        .map((d) => d.def);
+      const fallbackDistractors = [
+        'Khái niệm chỉ áp dụng cho các số nguyên âm và không liên quan đến điều kiện xác định.',
+        'Quy tắc đảo ngược hoàn toàn kết luận ban đầu mà không cần kiểm tra giả thiết.',
+        'Trường hợp ngoại lệ chỉ đúng khi tất cả các hệ số của bài toán đều bằng 0.',
+      ];
+      const { options, correctOptionId } = buildChoiceOptions(item.def, [
+        ...shuffle(otherDefs).slice(0, 3),
+        ...fallbackDistractors,
+      ]);
+      questions.push({
+        id: `md_def_${Date.now()}_${idx}`,
+        topicTag: 'khai_niem_markdown',
+        type: QuestionType.SINGLE_CHOICE,
+        difficulty: 1,
+        prompt: `Theo tài liệu "${title}", nội dung nào sau đây mô tả đúng về "${item.term}"?`,
+        options,
+        correctOptionId,
+        hint: `Tra cứu mục "${item.term}" trong tài liệu Markdown.`,
+        explanation: `Theo tài liệu: ${item.term} — ${item.def}`,
+      });
     });
-  });
 
   // 5. Auto-generate formula recognition questions from $$...$$ blocks
   const formulaRegex = /\$\$([\s\S]+?)\$\$/g;

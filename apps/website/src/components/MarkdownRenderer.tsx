@@ -95,7 +95,23 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
       continue;
     }
 
+    // Horizontal divider ---
+    if (line === '---' || line === '***') {
+      elements.push(<hr key={`hr_${i}`} className="my-4 border-white/10" />);
+      i += 1;
+      continue;
+    }
+
     // Headings
+    if (line.startsWith('#### ')) {
+      elements.push(
+        <h5 key={`h4_${i}`} className="mt-4 font-display text-sm font-bold text-violet-200">
+          {renderInlineSegments(line.slice(5))}
+        </h5>,
+      );
+      i += 1;
+      continue;
+    }
     if (line.startsWith('### ')) {
       elements.push(
         <h4 key={`h3_${i}`} className="mt-5 font-display text-base font-bold text-cyan-200">
@@ -149,14 +165,11 @@ export function MarkdownRenderer({ markdown }: MarkdownRendererProps) {
       continue;
     }
 
-    // Bullet list
-    if (line.startsWith('- ') || line.startsWith('* ')) {
+    // Bullet list (including multi-space "*   item" used in tai_lieu_markdown/*.md)
+    if (/^[-*]\s+/.test(line)) {
       const items: string[] = [];
-      while (
-        i < lines.length &&
-        (lines[i].trim().startsWith('- ') || lines[i].trim().startsWith('* '))
-      ) {
-        items.push(lines[i].trim().slice(2));
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+        items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
         i += 1;
       }
       elements.push(

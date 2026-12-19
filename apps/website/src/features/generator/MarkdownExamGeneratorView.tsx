@@ -25,7 +25,20 @@ import {
 } from '@/lib/markdownQuizGenerator';
 import { useGameStore } from '@/stores/gameStore';
 
-export function MarkdownExamGeneratorView() {
+export interface RepoMarkdownDoc {
+  grade: 10 | 11 | 12;
+  fileName: string;
+  label: string;
+  content: string;
+}
+
+interface MarkdownExamGeneratorViewProps {
+  repoMarkdownDocs?: RepoMarkdownDoc[];
+}
+
+export function MarkdownExamGeneratorView({
+  repoMarkdownDocs = [],
+}: MarkdownExamGeneratorViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { character, grantRewards, saveCustomLesson } = useGameStore();
@@ -323,6 +336,27 @@ export function MarkdownExamGeneratorView() {
               </button>
             </div>
           </div>
+
+          {repoMarkdownDocs.length > 0 && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-violet-400/25 bg-violet-500/10 p-3">
+              <span className="text-xs font-bold text-violet-200">
+                Nạp nhanh từ thư mục <code>tai_lieu_markdown/</code>:
+              </span>
+              {repoMarkdownDocs.map((doc) => (
+                <button
+                  key={doc.fileName}
+                  type="button"
+                  onClick={() => {
+                    setRawMarkdown(doc.content);
+                    setGrade(doc.grade);
+                  }}
+                  className="rounded-xl border border-cyan-400/35 bg-slate-950/75 px-3 py-1.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20"
+                >
+                  {doc.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {previewMd ? (
             <div className="rounded-2xl border border-white/10 bg-slate-950/75 p-5">
