@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
+  BookOpen,
   Bot,
   Coins,
   Compass,
@@ -14,13 +15,16 @@ import {
   Sparkles,
   Swords,
   Users,
+  Wand2,
 } from 'lucide-react';
 import { QuestStatus, xpRequiredForLevel } from '@studyverse/shared';
 import { useGameStore } from '@/stores/gameStore';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
-  { href: '/world', label: 'Bản đồ Kiến thức', icon: Compass },
+  { href: '/world', label: 'Bản đồ', icon: Compass },
+  { href: '/learn', label: 'Bài giảng', icon: BookOpen },
+  { href: '/generator', label: 'Tự sinh đề', icon: Wand2 },
   { href: '/battle', label: 'Đánh giá', icon: Swords },
   { href: '/quests', label: 'Nhiệm vụ', icon: ScrollText },
   { href: '/community', label: 'Cộng đồng', icon: Users },
@@ -81,7 +85,7 @@ export function GameHud() {
           </div>
 
           {/* Primary Game Navigation */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-0.5 xl:flex">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active =
@@ -91,7 +95,7 @@ export function GameHud() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-2 text-xs font-semibold transition ${
                     active
                       ? 'bg-violet-600/25 text-white ring-1 ring-violet-400/50'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -142,21 +146,23 @@ export function GameHud() {
           </div>
         </div>
 
-        {/* Mobile Nav Bar */}
-        <div className="flex items-center justify-around border-t border-white/5 px-2 py-1.5 lg:hidden">
+        {/* Mobile / Tablet Nav Bar */}
+        <div className="flex items-center justify-start gap-1 overflow-x-auto border-t border-white/5 px-2 py-1.5 sm:justify-around xl:hidden">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
-            const active = pathname === item.href;
+            const active =
+              pathname === item.href ||
+              (item.href === '/dashboard' && pathname === '/hub');
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-semibold ${
+                className={`flex shrink-0 flex-col items-center gap-0.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-[10px] font-semibold ${
                   active ? 'text-cyan-300' : 'text-slate-400'
                 }`}
               >
                 <Icon className="h-4 w-4" />
-                <span>{item.label.split(' ')[0]}</span>
+                <span>{item.label}</span>
               </Link>
             );
           })}

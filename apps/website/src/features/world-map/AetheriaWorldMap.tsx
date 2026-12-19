@@ -6,6 +6,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  FileText,
   Infinity as InfinityIcon,
   Layers,
   Lock,
@@ -13,6 +14,7 @@ import {
   SkipForward,
   Sparkles,
   Swords,
+  Wand2,
   Zap,
 } from 'lucide-react';
 import { BossType, NodeStatus, QuestStatus, QuestType } from '@studyverse/shared';
@@ -21,6 +23,7 @@ import {
   WORLD_DIMENSIONS,
   createEndlessBadge,
 } from '@/lib/worldDimensions';
+import { STUDY_LESSONS } from '@/lib/markdownLessons';
 import { StatBar } from '@/components/StatBar';
 import { useGameStore } from '@/stores/gameStore';
 
@@ -30,8 +33,9 @@ export function AetheriaWorldMap() {
     quests,
     earnedBadges,
     clearedEncounterIds,
+    completedLessonIds,
+    customLessons,
     bestEndlessWave,
-    lessonCompleted,
     claimQuest,
     skipQuest,
     restoreQuest,
@@ -62,11 +66,21 @@ export function AetheriaWorldMap() {
 
   const hsGrade = (selectedGrade >= 10 ? selectedGrade : 10) as 10 | 11 | 12;
   const encounters = MATH_ENCOUNTERS_BY_GRADE[hsGrade];
+  const lessonsInGrade = [...STUDY_LESSONS, ...customLessons].filter((l) => l.grade === hsGrade);
+  const completedLessonsInGrade = lessonsInGrade.filter((l) =>
+    completedLessonIds.includes(l.id),
+  ).length;
   const clearedCountInGrade = encounters.filter((e) =>
     clearedEncounterIds.includes(e.id),
   ).length;
   const mathMastery = isMathUnlocked
-    ? Math.min(100, 20 + (lessonCompleted ? 20 : 0) + clearedCountInGrade * 12)
+    ? Math.min(
+        100,
+        Math.round(
+          (completedLessonsInGrade / Math.max(1, lessonsInGrade.length)) * 50 +
+            (clearedCountInGrade / encounters.length) * 50,
+        ),
+      )
     : 0;
 
   const comboQuests = quests.filter((q) => q.type === QuestType.CROSS_REALM_COMBO);
@@ -300,6 +314,12 @@ export function AetheriaWorldMap() {
                   colorClass="bg-gradient-to-r from-cyan-400 to-emerald-400"
                 />
                 <div className="flex items-center justify-between text-xs text-slate-300">
+                  <span>Bài giảng tự học đã hoàn thành</span>
+                  <span className="font-mono-num font-bold text-white">
+                    {completedLessonsInGrade} / {lessonsInGrade.length}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-slate-300">
                   <span>Kỳ đánh giá & Chuyên đề đã hoàn thành</span>
                   <span className="font-mono-num font-bold text-white">
                     {clearedCountInGrade} / {encounters.length}
@@ -326,11 +346,18 @@ export function AetheriaWorldMap() {
             {isMathUnlocked ? (
               <>
                 <Link
-                  href="/learn"
+                  href={`/learn?grade=${hsGrade}`}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500"
                 >
                   <BookOpen className="h-4 w-4" />
-                  Mở Tài liệu Bài giảng Toán {hsGrade}
+                  Mở Kho Bài giảng Toán {hsGrade} ({lessonsInGrade.length} bài)
+                </Link>
+                <Link
+                  href={`/generator?grade=${hsGrade}`}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl border border-violet-400/40 bg-violet-500/15 px-4 py-2.5 text-sm font-bold text-violet-200 transition hover:bg-violet-500/25"
+                >
+                  <Wand2 className="h-4 w-4" />
+                  Tự sinh Đề luyện tập Toán {hsGrade}
                 </Link>
                 <Link
                   href={`/battle?grade=${hsGrade}&mode=endless`}
@@ -352,6 +379,84 @@ export function AetheriaWorldMap() {
           </div>
         </aside>
       </div>
+
+      {/* 2B. Self-Study Markdown Lessons Roadmap for Selected Grade (10-12) */}
+      {isMathUnlocked && (
+        <section className="arcane-panel rounded-3xl p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                Lộ trình Tự học Lý thuyết • Toán Lớp {hsGrade}
+              </span>
+              <h2 className="mt-0.5 font-display text-xl font-extrabold text-white">
+                Hệ thống Bài giảng Chi tiết, Ví dụ có Lời giải & Bài tập Tự luyện
+              </h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Mỗi bài giảng gồm lý thuyết chuẩn Markdown + KaTeX, 3 ví dụ giải chi tiết từng bước và 4 bài tập tự luyện chấm điểm ngay.
+              </p>
+            </div>
+            <Link
+              href={`/generator?grade=${hsGrade}`}
+              className="inline-flex items-center gap-1.5 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-extrabold text-cyan-200 hover:bg-cyan-500/25"
+            >
+              <FileText className="h-4 w-4" />
+              Nạp tài liệu .md & Tự sinh đề
+            </Link>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {lessonsInGrade.map((lesson) => {
+              const done = completedLessonIds.includes(lesson.id);
+              return (
+                <div
+                  key={lesson.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
+                    done
+                      ? 'border-emerald-400/35 bg-emerald-950/20'
+                      : 'border-white/10 bg-slate-950/65 hover:border-cyan-400/35'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded-full bg-violet-500/20 px-2.5 py-0.5 text-[10px] font-extrabold text-violet-200">
+                        {lesson.isCustom ? 'Markdown cá nhân' : `Bài ${lesson.lessonNumber}`}
+                      </span>
+                      {done && <CheckCircle2 className="h-4 w-4 text-emerald-400" />}
+                    </div>
+                    <h3 className="mt-2.5 font-display text-sm font-bold leading-snug text-white">
+                      {lesson.title}
+                    </h3>
+                    <p className="mt-1 text-[11px] text-slate-400">{lesson.chapterTitle}</p>
+                    <div className="mt-3 flex flex-wrap gap-1.5 text-[10px] font-semibold text-cyan-200">
+                      <span className="rounded-md bg-white/5 px-2 py-0.5">
+                        {lesson.examples.length} Ví dụ chi tiết
+                      </span>
+                      <span className="rounded-md bg-white/5 px-2 py-0.5">
+                        {lesson.exercises.length} Bài tập tự luyện
+                      </span>
+                      <span className="rounded-md bg-white/5 px-2 py-0.5">
+                        ~{lesson.estimatedMins} phút
+                      </span>
+                    </div>
+                  </div>
+
+                  <Link
+                    href={`/learn?grade=${hsGrade}&lesson=${lesson.id}`}
+                    className={`mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-extrabold transition ${
+                      done
+                        ? 'border border-emerald-400/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
+                        : 'bg-violet-600 text-white hover:bg-violet-500'
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    {done ? 'Ôn lại Bài giảng' : 'Bắt đầu Tự học'}
+                  </Link>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* 3. Elite + 4 Season Bosses (Giữa Kì 1, Cuối Kì 1, Giữa Kì 2, Cuối Kì 2) + Endless Mode */}
       {isMathUnlocked && (

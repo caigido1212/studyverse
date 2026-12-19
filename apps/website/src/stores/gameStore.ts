@@ -21,6 +21,7 @@ import {
   setSessionCookie,
 } from '@/lib/sessionCookie';
 import { createEndlessBadge } from '@/lib/worldDimensions';
+import { StudyLessonDoc } from '@/lib/markdownLessons';
 
 export type UserRole = 'STUDENT' | 'ADMIN';
 
@@ -47,6 +48,8 @@ export interface StoredAccount {
   quests: QuestItem[];
   lessonCompleted: boolean;
   bossDefeated: boolean;
+  completedLessonIds?: string[];
+  customLessons?: StudyLessonDoc[];
   earnedBadges?: BadgeItem[];
   clearedEncounterIds?: string[];
   bestEndlessWave?: number;
@@ -274,6 +277,8 @@ interface GameStoreState {
   quests: QuestItem[];
   lessonCompleted: boolean;
   bossDefeated: boolean;
+  completedLessonIds: string[];
+  customLessons: StudyLessonDoc[];
   earnedBadges: BadgeItem[];
   clearedEncounterIds: string[];
   bestEndlessWave: number;
@@ -295,6 +300,9 @@ interface GameStoreState {
   buyItem: (code: InventoryItem['code']) => boolean;
   consumeItem: (code: InventoryItem['code']) => boolean;
   completeSampleLesson: () => boolean;
+  completeLesson: (lessonId: string, xp?: number, gold?: number) => boolean;
+  saveCustomLesson: (doc: StudyLessonDoc) => void;
+  deleteCustomLesson: (lessonId: string) => void;
   recordEncounterVictory: (payload: EncounterVictoryPayload) => {
     isFirstClear: boolean;
     badgeUnlocked: boolean;
@@ -351,6 +359,8 @@ function syncActiveAccount(
       | 'quests'
       | 'lessonCompleted'
       | 'bossDefeated'
+      | 'completedLessonIds'
+      | 'customLessons'
       | 'earnedBadges'
       | 'clearedEncounterIds'
       | 'bestEndlessWave'
@@ -371,6 +381,8 @@ function syncActiveAccount(
       quests: overrides.quests ?? state.quests,
       lessonCompleted: overrides.lessonCompleted ?? state.lessonCompleted,
       bossDefeated: overrides.bossDefeated ?? state.bossDefeated,
+      completedLessonIds: overrides.completedLessonIds ?? state.completedLessonIds,
+      customLessons: overrides.customLessons ?? state.customLessons,
       earnedBadges: overrides.earnedBadges ?? state.earnedBadges,
       clearedEncounterIds: overrides.clearedEncounterIds ?? state.clearedEncounterIds,
       bestEndlessWave: overrides.bestEndlessWave ?? state.bestEndlessWave,
@@ -394,6 +406,8 @@ export const useGameStore = create<GameStoreState>()(
       quests: createFreshQuests(),
       lessonCompleted: false,
       bossDefeated: false,
+      completedLessonIds: [],
+      customLessons: [],
       earnedBadges: [],
       clearedEncounterIds: [],
       bestEndlessWave: 0,
@@ -450,6 +464,8 @@ export const useGameStore = create<GameStoreState>()(
           quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
+          completedLessonIds: account.completedLessonIds ?? (account.lessonCompleted ? ['math10_l2'] : []),
+          customLessons: account.customLessons ?? [],
           earnedBadges: account.earnedBadges ?? [],
           clearedEncounterIds: account.clearedEncounterIds ?? [],
           bestEndlessWave: account.bestEndlessWave ?? 0,
@@ -488,6 +504,8 @@ export const useGameStore = create<GameStoreState>()(
           quests: freshQuests,
           lessonCompleted: false,
           bossDefeated: false,
+          completedLessonIds: [],
+          customLessons: [],
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
@@ -507,6 +525,8 @@ export const useGameStore = create<GameStoreState>()(
           quests: freshQuests,
           lessonCompleted: false,
           bossDefeated: false,
+          completedLessonIds: [],
+          customLessons: [],
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
@@ -554,6 +574,8 @@ export const useGameStore = create<GameStoreState>()(
           quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
+          completedLessonIds: account.completedLessonIds ?? (account.lessonCompleted ? ['math10_l2'] : []),
+          customLessons: account.customLessons ?? [],
           earnedBadges: account.earnedBadges ?? [],
           clearedEncounterIds: account.clearedEncounterIds ?? [],
           bestEndlessWave: account.bestEndlessWave ?? 0,
@@ -603,6 +625,8 @@ export const useGameStore = create<GameStoreState>()(
           userEmail: '',
           userRole: 'STUDENT',
           character: createEmptyCharacter('guest'),
+          completedLessonIds: [],
+          customLessons: [],
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
@@ -677,11 +701,14 @@ export const useGameStore = create<GameStoreState>()(
         return true;
       },
 
-      completeSampleLesson: () => {
-        const state = get();
-        if (state.lessonCompleted) return false;
+      completeSampleLesson: () => get().completeLesson('math10_l2', 50, 25),
 
-        const result = applyXpAndLevel(state.character, 50, 25);
+      completeLesson: (lessonId, xp = 50, gold = 25) => {
+        const state = get();
+        if (state.completedLessonIds.includes(lessonId)) return false;
+
+        const result = applyXpAndLevel(state.character, xp, gold);
+        const nextCompletedIds = [...state.completedLessonIds, lessonId];
         const updatedQuests = state.quests.map((q) => {
           if (q.status !== QuestStatus.ACTIVE) return q;
           if (q.code === 'main_complete_lesson_01') {
@@ -700,17 +727,39 @@ export const useGameStore = create<GameStoreState>()(
 
         set({
           lessonCompleted: true,
+          completedLessonIds: nextCompletedIds,
           character: result.character,
           quests: updatedQuests,
           accounts: syncActiveAccount(state, {
             lessonCompleted: true,
+            completedLessonIds: nextCompletedIds,
             character: result.character,
             quests: updatedQuests,
           }),
-          lastToast: 'Hoàn thành Bài giảng! +50 điểm KN, +25 điểm tích lũy • Tiến độ nhiệm vụ đã cập nhật.',
+          lastToast: `Hoàn thành bài giảng! +${xp} điểm KN, +${gold} điểm tích lũy • Tiến độ tự học đã cập nhật.`,
         });
         return true;
       },
+
+      saveCustomLesson: (doc) =>
+        set((state) => {
+          const nextCustom = [doc, ...state.customLessons];
+          return {
+            customLessons: nextCustom,
+            accounts: syncActiveAccount(state, { customLessons: nextCustom }),
+            lastToast: `Đã lưu bài giảng Markdown "${doc.title}" vào kho tự học của bạn!`,
+          };
+        }),
+
+      deleteCustomLesson: (lessonId) =>
+        set((state) => {
+          const nextCustom = state.customLessons.filter((l) => l.id !== lessonId);
+          return {
+            customLessons: nextCustom,
+            accounts: syncActiveAccount(state, { customLessons: nextCustom }),
+            lastToast: 'Đã xóa bài giảng Markdown khỏi kho cá nhân.',
+          };
+        }),
 
       recordEncounterVictory: ({ encounterId, bossType, xp, gold, badge }) => {
         const state = get();
@@ -922,6 +971,8 @@ export const useGameStore = create<GameStoreState>()(
         quests: state.quests,
         lessonCompleted: state.lessonCompleted,
         bossDefeated: state.bossDefeated,
+        completedLessonIds: state.completedLessonIds,
+        customLessons: state.customLessons,
         earnedBadges: state.earnedBadges,
         clearedEncounterIds: state.clearedEncounterIds,
         bestEndlessWave: state.bestEndlessWave,

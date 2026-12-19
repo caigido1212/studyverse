@@ -37,6 +37,7 @@ export function CitadelDashboardView() {
     inventory,
     quests,
     earnedBadges,
+    completedLessonIds,
     bestEndlessWave,
     lessonCompleted,
     bossDefeated,
@@ -156,17 +157,17 @@ export function CitadelDashboardView() {
             </Link>
 
             <Link
-              href="/learn"
+              href={`/learn?grade=${character.gradeLevel}`}
               className="group flex items-center justify-between rounded-2xl border border-violet-400/35 bg-violet-500/10 p-4 transition hover:bg-violet-500/20"
             >
               <div className="flex items-center gap-3">
                 <BookOpen className="h-6 w-6 text-violet-300" />
                 <div>
                   <div className="font-display font-bold text-white">
-                    Tài liệu Bài giảng {lessonCompleted ? '• Đã hoàn thành' : '• +50 điểm KN'}
+                    Kho Bài giảng Tự học ({completedLessonIds.length}/12 bài đã xong)
                   </div>
                   <div className="text-xs text-violet-100/80">
-                    Ôn lý thuyết chuẩn KaTeX & câu hỏi củng cố
+                    Lý thuyết Markdown + KaTeX, 36 ví dụ chi tiết & 48 bài tập
                   </div>
                 </div>
               </div>

@@ -1,0 +1,513 @@
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import {
+  BookOpen,
+  CheckCircle2,
+  FileText,
+  RefreshCw,
+  Save,
+  Sparkles,
+  Upload,
+  Wand2,
+  XCircle,
+} from 'lucide-react';
+import { MathText } from '@/components/MathText';
+import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import { DemoBattleQuestion } from '@/lib/sampleWorld';
+import { STUDY_LESSONS } from '@/lib/markdownLessons';
+import {
+  SAMPLE_CUSTOM_MARKDOWN,
+  buildCustomLessonDoc,
+  generateExamFromLessons,
+  parseCustomMarkdownToStudyPack,
+} from '@/lib/markdownQuizGenerator';
+import { useGameStore } from '@/stores/gameStore';
+
+export function MarkdownExamGeneratorView() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { character, grantRewards, saveCustomLesson } = useGameStore();
+
+  const rawGrade = Number(searchParams.get('grade'));
+  const defaultGrade: 10 | 11 | 12 =
+    rawGrade === 10 || rawGrade === 11 || rawGrade === 12
+      ? rawGrade
+      : character.gradeLevel;
+  const paramLesson = searchParams.get('lesson');
+
+  const [mode, setMode] = useState<'library' | 'custom_md'>('library');
+  const [grade, setGrade] = useState<10 | 11 | 12>(defaultGrade);
+  const [selectedLessonIds, setSelectedLessonIds] = useState<string[]>(
+    paramLesson ? [paramLesson] : [],
+  );
+  const [questionCount, setQuestionCount] = useState<number>(6);
+  const [includeProcedural, setIncludeProcedural] = useState<boolean>(true);
+
+  // Custom Markdown Editor state
+  const [rawMarkdown, setRawMarkdown] = useState<string>(SAMPLE_CUSTOM_MARKDOWN);
+  const [previewMd, setPreviewMd] = useState<boolean>(false);
+
+  // Generated Exam Runner state
+  const [generatedQuestions, setGeneratedQuestions] = useState<DemoBattleQuestion[]>([]);
+  const [examTitle, setExamTitle] = useState<string>('');
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<boolean>(false);
+
+  const lessonsInGrade = useMemo(
+    () => STUDY_LESSONS.filter((l) => l.grade === grade),
+    [grade],
+  );
+
+  const toggleLessonSelection = (id: string) => {
+    setSelectedLessonIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
+    );
+  };
+
+  const handleGenerateFromLibrary = () => {
+    const qs = generateExamFromLessons({
+      grade,
+      lessonIds: selectedLessonIds,
+      questionCount,
+      includeProcedural,
+    });
+    setGeneratedQuestions(qs);
+    setExamTitle(
+      `Đề Luyện tập Tự sinh • Toán Lớp ${grade} (${qs.length} câu — Số liệu mới)`,
+    );
+    setAnswers({});
+    setSubmitted(false);
+  };
+
+  const handleUploadMdFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setRawMarkdown(reader.result);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleGenerateFromCustomMd = () => {
+    const parsed = parseCustomMarkdownToStudyPack(rawMarkdown);
+    const qs =
+      parsed.questions.length > 0
+        ? parsed.questions
+        : generateExamFromLessons({
+            grade,
+            lessonIds: [],
+            questionCount: 5,
+            includeProcedural: true,
+          });
+    setGeneratedQuestions(qs);
+    setExamTitle(`Đề Tự sinh từ Tài liệu Markdown: ${parsed.title} (${qs.length} câu)`);
+    setAnswers({});
+    setSubmitted(false);
+  };
+
+  const handleSaveAsLesson = () => {
+    const parsed = parseCustomMarkdownToStudyPack(rawMarkdown);
+    const newDoc = buildCustomLessonDoc(parsed, grade);
+    saveCustomLesson(newDoc);
+    router.push(`/learn?grade=${grade}&lesson=${newDoc.id}`);
+  };
+
+  const correctCount = generatedQuestions.filter(
+    (q) => answers[q.id] === q.correctOptionId,
+  ).length;
+
+  const handleSubmitExam = () => {
+    if (submitted || generatedQuestions.length === 0) return;
+    setSubmitted(true);
+    const earnedXp = correctCount * 15;
+    const earnedGold = correctCount * 8;
+    if (earnedXp > 0) {
+      grantRewards(earnedXp, earnedGold, `Hoàn thành đề tự sinh (${correctCount}/${generatedQuestions.length} câu đúng)`);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Header & Mode Switcher */}
+      <section className="arcane-panel arcane-glow rounded-3xl p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              <Wand2 className="h-3.5 w-3.5" />
+              Công cụ Tự sinh Đề & Biến đổi Tài liệu Markdown
+            </div>
+            <h1 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              Tự sinh Đề luyện tập từ Tài liệu Markdown
+            </h1>
+            <p className="mt-1 text-xs text-slate-400 sm:text-sm">
+              Sinh đề Toán 10–12 với số liệu mới ngẫu nhiên không giới hạn, hoặc dán / tải lên file{' '}
+              <code className="text-cyan-300">.md</code> của bạn để biến thành bài giảng và tự động tạo câu hỏi trắc nghiệm.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950/70 p-1.5">
+            <button
+              type="button"
+              onClick={() => setMode('library')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                mode === 'library'
+                  ? 'bg-violet-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              Sinh đề Toán 10–12
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('custom_md')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                mode === 'custom_md'
+                  ? 'bg-cyan-400 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <FileText className="h-4 w-4" />
+              Nạp tài liệu .md riêng
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {mode === 'library' ? (
+        <section className="arcane-panel rounded-3xl p-6">
+          <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <h2 className="font-display text-base font-bold text-white">
+                1. Chọn Khối lớp & Chuyên đề Bài giảng Markdown
+              </h2>
+              <div className="mt-3 flex gap-2">
+                {([10, 11, 12] as const).map((g) => (
+                  <button
+                    key={g}
+                    type="button"
+                    onClick={() => {
+                      setGrade(g);
+                      setSelectedLessonIds([]);
+                    }}
+                    className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                      grade === g
+                        ? 'bg-cyan-400 text-slate-950'
+                        : 'border border-white/10 bg-slate-950/60 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    Toán Lớp {g}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                {lessonsInGrade.map((lesson) => {
+                  const checked = selectedLessonIds.includes(lesson.id);
+                  return (
+                    <button
+                      key={lesson.id}
+                      type="button"
+                      onClick={() => toggleLessonSelection(lesson.id)}
+                      className={`rounded-2xl border p-3.5 text-left transition ${
+                        checked
+                          ? 'border-cyan-400 bg-cyan-500/15 text-white'
+                          : 'border-white/10 bg-slate-950/60 text-slate-300 hover:border-white/25'
+                      }`}
+                    >
+                      <div className="text-[10px] font-bold text-cyan-300">
+                        Bài {lesson.lessonNumber} • {lesson.exercises.length} câu nền
+                      </div>
+                      <div className="mt-1 text-xs font-bold text-white">{lesson.title}</div>
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[11px] text-slate-400">
+                *(Nếu không chọn bài cụ thể nào, hệ thống tự động trộn đều tất cả chuyên đề của Toán Lớp {grade}.)*
+              </p>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-950/65 p-5">
+              <div className="space-y-4">
+                <h2 className="font-display text-base font-bold text-white">
+                  2. Cấu hình Đề luyện tập
+                </h2>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    Số lượng câu hỏi
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[5, 8, 12].map((count) => (
+                      <button
+                        key={count}
+                        type="button"
+                        onClick={() => setQuestionCount(count)}
+                        className={`rounded-xl border py-2 text-xs font-bold transition ${
+                          questionCount === count
+                            ? 'border-violet-400 bg-violet-600/30 text-white'
+                            : 'border-white/10 bg-slate-900 text-slate-300'
+                        }`}
+                      >
+                        {count} câu
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-200">
+                  <input
+                    type="checkbox"
+                    checked={includeProcedural}
+                    onChange={(e) => setIncludeProcedural(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 accent-cyan-400"
+                  />
+                  <span>
+                    <strong className="text-cyan-200">Bật Bộ sinh số liệu ngẫu nhiên:</strong> Tự
+                    động tạo đề mới với tham số & lời giải tính toán tức thì mỗi lần bấm sinh đề (không lặp lại đề cũ).
+                  </span>
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleGenerateFromLibrary}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Sinh đề luyện tập Toán {grade} ngay
+              </button>
+            </div>
+          </div>
+        </section>
+      ) : (
+        /* TAB 2: CUSTOM MARKDOWN IMPORTER -> LESSON + AUTO QUIZ */
+        <section className="arcane-panel rounded-3xl p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-lg font-bold text-white">
+                Dán hoặc Tải lên Tài liệu Markdown (.md)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-400">
+                Hỗ trợ tiêu đề <code># / ##</code>, công thức <code>$...$</code>,{' '}
+                <code>$$...$$</code>, định nghĩa <code>- **Khái niệm**: Mô tả</code> và câu hỏi{' '}
+                <code>Q: / A. / B. / C. / D. / Answer:</code>.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-200 hover:bg-white/10">
+                <Upload className="h-3.5 w-3.5" />
+                Tải file .md
+                <input
+                  type="file"
+                  accept=".md,.txt"
+                  onChange={handleUploadMdFile}
+                  className="hidden"
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setPreviewMd((v) => !v)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                {previewMd ? 'Quay lại soạn Markdown' : 'Xem trước Bài giảng KaTeX'}
+              </button>
+            </div>
+          </div>
+
+          {previewMd ? (
+            <div className="rounded-2xl border border-white/10 bg-slate-950/75 p-5">
+              <MarkdownRenderer markdown={rawMarkdown} />
+            </div>
+          ) : (
+            <textarea
+              rows={12}
+              value={rawMarkdown}
+              onChange={(e) => setRawMarkdown(e.target.value)}
+              className="w-full rounded-2xl border border-white/15 bg-slate-950/85 p-4 font-mono text-xs leading-relaxed text-slate-100 focus:border-cyan-400 focus:outline-none"
+            />
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-slate-300">
+              <span>Gắn vào khối:</span>
+              <select
+                value={grade}
+                onChange={(e) => setGrade(Number(e.target.value) as 10 | 11 | 12)}
+                className="rounded-xl border border-white/15 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              >
+                <option value={10}>Toán Lớp 10</option>
+                <option value={11}>Toán Lớp 11</option>
+                <option value={12}>Toán Lớp 12</option>
+              </select>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5">
+              <button
+                type="button"
+                onClick={handleSaveAsLesson}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-extrabold text-emerald-200 hover:bg-emerald-500/25"
+              >
+                <Save className="h-4 w-4" />
+                Lưu thành Bài giảng Tự học
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateFromCustomMd}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-5 py-2.5 text-xs font-extrabold text-white shadow hover:brightness-110"
+              >
+                <Wand2 className="h-4 w-4" />
+                Tự sinh Đề từ tài liệu này
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Generated Exam Interactive Runner */}
+      {generatedQuestions.length > 0 && (
+        <section className="arcane-panel arcane-glow rounded-3xl p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+            <div>
+              <h2 className="font-display text-xl font-extrabold text-white">{examTitle}</h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Mỗi câu đúng thưởng +15 điểm KN và +8 điểm tích lũy sau khi nộp bài.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={
+                mode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Tạo bộ đề mới khác
+            </button>
+          </div>
+
+          <div className="mt-5 space-y-5">
+            {generatedQuestions.map((q, idx) => {
+              const selected = answers[q.id];
+              const isRight = selected === q.correctOptionId;
+
+              return (
+                <div
+                  key={q.id}
+                  className="rounded-2xl border border-white/10 bg-slate-950/65 p-5"
+                >
+                  <div className="flex items-center justify-between text-xs text-slate-400">
+                    <span className="font-bold text-cyan-300">
+                      Câu {idx + 1} / {generatedQuestions.length}
+                    </span>
+                    <span>Mức độ {q.difficulty}/4</span>
+                  </div>
+                  <p className="mt-2 text-sm font-medium text-white">{q.prompt}</p>
+                  {q.formula && (
+                    <div className="mt-2.5 rounded-xl border border-white/10 bg-[#080c19] px-4 py-2.5 text-center text-cyan-200">
+                      <MathText formula={q.formula} displayMode />
+                    </div>
+                  )}
+
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                    {q.options.map((opt) => {
+                      const picked = selected === opt.id;
+                      const showRight = submitted && opt.id === q.correctOptionId;
+                      const showWrong = submitted && picked && !isRight;
+
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          disabled={submitted}
+                          onClick={() =>
+                            setAnswers((prev) => ({ ...prev, [q.id]: opt.id }))
+                          }
+                          className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${
+                            showRight
+                              ? 'border-emerald-400 bg-emerald-500/15 text-emerald-100'
+                              : showWrong
+                                ? 'border-rose-400 bg-rose-500/15 text-rose-100'
+                                : picked
+                                  ? 'border-cyan-400 bg-cyan-500/15 text-white'
+                                  : 'border-white/10 bg-slate-900/70 text-slate-200 hover:border-white/25'
+                          }`}
+                        >
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 text-xs font-bold">
+                            {opt.label}
+                          </span>
+                          {opt.formula ? <MathText formula={opt.formula} /> : <span>{opt.text}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {submitted && (
+                    <div
+                      className={`mt-3 flex items-start gap-2 rounded-xl border p-3 text-xs ${
+                        isRight
+                          ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-100'
+                          : 'border-rose-400/30 bg-rose-500/10 text-rose-100'
+                      }`}
+                    >
+                      {isRight ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                      ) : (
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
+                      )}
+                      <div>
+                        <strong>{isRight ? 'Chính xác!' : 'Chưa chính xác.'} </strong>
+                        {q.explanation}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+            {!submitted ? (
+              <button
+                type="button"
+                onClick={handleSubmitExam}
+                disabled={Object.keys(answers).length < generatedQuestions.length}
+                className="rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Nộp bài & Chấm điểm ({Object.keys(answers).length}/{generatedQuestions.length} câu đã làm)
+              </button>
+            ) : (
+              <div className="flex flex-wrap items-center gap-4">
+                <div className="text-base font-extrabold text-white">
+                  Điểm số:{' '}
+                  <span className="text-cyan-300">
+                    {((correctCount / generatedQuestions.length) * 10).toFixed(1)} / 10
+                  </span>{' '}
+                  ({correctCount}/{generatedQuestions.length} câu đúng)
+                </div>
+                <button
+                  type="button"
+                  onClick={
+                    mode === 'library' ? handleGenerateFromLibrary : handleGenerateFromCustomMd
+                  }
+                  className="rounded-xl bg-violet-600 px-4 py-2 text-xs font-extrabold text-white hover:bg-violet-500"
+                >
+                  Sinh đề mới luyện tiếp →
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
