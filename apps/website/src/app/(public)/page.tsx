@@ -16,26 +16,26 @@ import { NodeStatus } from '@studyverse/shared';
 const PILLARS = [
   {
     icon: Compass,
-    title: 'Explore — Khám phá Aetheria',
-    desc: 'Bản đồ 2D tương tác kết nối các vùng đất tri thức. Mở khóa khu vực theo năng lực thực tế thay vì chỉ bấm xem bài.',
+    title: 'Bản đồ Kiến thức Đa Khối',
+    desc: 'Hệ thống hóa chương trình từ Lớp 6 đến Lớp 12 theo từng phân khu môn học, theo dõi mức độ nắm vững kiến thức thực tế.',
     color: 'text-cyan-300',
   },
   {
     icon: BookOpen,
-    title: 'Learn — Codex Tri Thức',
-    desc: 'Lý thuyết ngắn gọn chuẩn GDPT 2018, công thức KaTeX sắc nét và Micro-Checkpoints tích hợp trực tiếp vào hành trình.',
+    title: 'Bài giảng Chuẩn hóa GDPT 2018',
+    desc: 'Lý thuyết cô đọng, hiển thị công thức Toán học chuẩn KaTeX cùng hệ thống câu hỏi củng cố ngay trong bài.',
     color: 'text-violet-300',
   },
   {
     icon: Swords,
-    title: 'Play — Tactical Boss Battle',
-    desc: 'Đấu trí theo lượt với Strike, Overdrive, Guard Scan, thanh Focus và cơ chế phá Khiên Hỗn Loạn — không phải trắc nghiệm bọc skin.',
+    title: 'Đánh giá Định kỳ & Ôn tập Liên tục',
+    desc: 'Luyện tập theo 4 kỳ kiểm tra (Giữa kỳ I → Cuối kỳ II), tích lũy Huy hiệu thành tích và chế độ ôn tập liên tục không giới hạn.',
     color: 'text-rose-300',
   },
   {
     icon: Bot,
-    title: 'Evolve — Đồng hành cùng AURA',
-    desc: 'AI Tutor Socratic phân tích lỗ hổng kiến thức sau mỗi trận đấu, gợi mở tư duy và tuyệt đối không tiết lộ đáp án khi đang thi.',
+    title: 'Trợ lý Học tập AI Gợi mở',
+    desc: 'Phân tích lỗ hổng kiến thức sau mỗi bài kiểm tra, hướng dẫn phương pháp tư duy từng bước và bảo mật đáp án khi đang thi.',
     color: 'text-amber-300',
   },
 ];
@@ -67,21 +67,20 @@ export default function LandingPage() {
           <div className="relative max-w-3xl">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3.5 py-1 text-xs font-semibold text-cyan-200">
               <Shield className="h-3.5 w-3.5" />
-              Web RPG Học tập cho Học sinh THPT (Lớp 10 – 12) • Prototype từ Blueprint
+              Nền tảng Học tập Tương tác dành cho Học sinh Phổ thông (Chương trình GDPT 2018)
             </div>
 
             <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight text-white md:text-6xl">
-              Học tập không phải là làm bài tập.{' '}
+              Học tập có lộ trình rõ ràng,{' '}
               <span className="bg-gradient-to-r from-violet-400 via-cyan-300 to-amber-300 bg-clip-text text-transparent">
-                Đó là một cuộc phiêu lưu RPG.
+                tương tác và đo lường năng lực thực chất.
               </span>
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
-              Bước vào thế giới <strong className="text-white">Aetheria</strong> trong vai{' '}
-              <em>Arcane Scholar</em>. Mỗi định lý hiểu được trở thành kỹ năng chiến đấu, mỗi chương
-              học là một vùng đất cần thanh tẩy, và mỗi Boss bị hạ gục là minh chứng cho mức độ làm
-              chủ kiến thức của bạn.
+              <strong className="text-white">STUDYVERSE</strong> kết hợp phương pháp sư phạm chuẩn
+              hóa với hệ thống bản đồ kiến thức trực quan, bài đánh giá 4 học kỳ, huy hiệu thành
+              tích và cộng đồng trao đổi học thuật dành cho học sinh THPT Việt Nam.
             </p>
 
             <LandingAuthActions variant="hero" />
@@ -93,10 +92,10 @@ export default function LandingPage() {
           <div className="mb-6 flex items-center justify-between">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">
-                Core Gameplay Philosophy
+                Phương pháp Học tập Cốt lõi
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-white">
-                Learn • Play • Explore • Evolve
+                Học lý thuyết • Thực hành • Đánh giá • Tiến bộ
               </h2>
             </div>
           </div>
@@ -122,10 +121,10 @@ export default function LandingPage() {
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-violet-300">
-                Thế giới Aetheria (Data-Driven Realms)
+                Cấu trúc Phân khu Học thuật
               </p>
               <h2 className="mt-1 font-display text-2xl font-bold text-white">
-                Các Vùng đất Tri thức sẵn sàng mở rộng đa khối & đa SGK
+                Phân khu Kiến thức theo Môn học & Khối lớp (Lớp 6 – 12)
               </h2>
             </div>
             <Link
@@ -160,7 +159,7 @@ export default function LandingPage() {
                             : 'bg-slate-700/70 text-slate-400'
                         }`}
                       >
-                        {unlocked ? 'ĐÃ MỞ KHÓA' : 'PHONG ẤN'}
+                        {unlocked ? 'ĐANG MỞ' : 'SẮP RA MẮT'}
                       </span>
                     </div>
                     <h3 className="mt-3 font-display text-base font-bold text-white">

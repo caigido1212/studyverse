@@ -92,15 +92,15 @@ export function AuthForm({ mode }: AuthFormProps) {
         <div className="mb-6 text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-[11px] font-bold text-cyan-200">
             <ShieldCheck className="h-3.5 w-3.5" />
-            Cổng vào Thế giới Aetheria
+            Hệ thống Học tập STUDYVERSE
           </span>
           <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
-            {isLogin ? 'Đăng nhập Học giả' : 'Tạo tài khoản Học giả mới'}
+            {isLogin ? 'Đăng nhập Tài khoản' : 'Đăng ký Tài khoản Học tập'}
           </h1>
           <p className="mt-1.5 text-xs text-slate-400">
             {isLogin
-              ? 'Nhập email và mật khẩu tài khoản của bạn để tiếp tục hành trình.'
-              : 'Tài khoản mới bắt đầu từ Level 1 — bạn sẽ tự đặt tên nhân vật ở bước tiếp theo.'}
+              ? 'Nhập email và mật khẩu để tiếp tục lộ trình học tập của bạn.'
+              : 'Tài khoản mới khởi đầu ở Cấp 1 — bạn sẽ thiết lập hồ sơ học tập ở bước kế tiếp.'}
           </p>
         </div>
 
@@ -161,7 +161,7 @@ export function AuthForm({ mode }: AuthFormProps) {
               onChange={(e) => setRememberMe(e.target.checked)}
               className="h-4 w-4 rounded border-white/20 bg-slate-950 accent-cyan-400"
             />
-            <span>Ghi nhớ đăng nhập (lưu Cookie 30 ngày)</span>
+            <span>Ghi nhớ đăng nhập trong 30 ngày</span>
           </label>
 
           {error && (
@@ -182,7 +182,7 @@ export function AuthForm({ mode }: AuthFormProps) {
             ) : (
               <>
                 <UserPlus className="h-4 w-4" />
-                Tạo tài khoản & Đặt tên Nhân vật
+                Tạo tài khoản & Thiết lập Hồ sơ
               </>
             )}
           </button>

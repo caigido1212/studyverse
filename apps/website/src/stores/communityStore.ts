@@ -22,10 +22,10 @@ const SEED_POSTS: CommunityPost[] = [
     authorBadgeCount: 5,
     gradeLevel: 10,
     category: 'BOSS_TIP',
-    title: 'Mẹo phá Khiên Hỗn Loạn Boss SS1 Toán 10 chỉ trong 1 lượt',
+    title: 'Kinh nghiệm vượt Chướng ngại Chuyên sâu trong Đánh giá Giữa kỳ I Toán 10',
     content:
-      'Mình vừa qua Boss Bóng Ma Mệnh Đề (SS1). Mẹo là 2 lượt đầu dùng Strike để tích đủ 2 Focus, đợi Boss tụt dưới 45% HP bật Khiên Hỗn Loạn rồi tung Overdrive là phá luôn 2 lớp khiên + làm choáng Boss!',
-    formula: '\\text{Damage}_{\\text{Overdrive}} = \\text{ATK} \\times 1.8 \\times (1 + 0.1 \\times \\text{Combo})',
+      'Mình vừa hoàn thành kỳ Đánh giá Giữa kỳ I Toán 10. Kinh nghiệm là ở 2 câu đầu nên chọn Giải chuẩn để tích đủ 2 Điểm tập trung, khi gặp Chướng ngại Chuyên sâu thì chuyển sang Giải nâng cao để vượt qua nhanh và tối ưu điểm đánh giá.',
+    formula: '\\text{Hiệu quả}_{\\text{Nâng cao}} = \\text{Chỉ số Tư duy} \\times 1{,}8 \\times (1 + 0{,}1 \\times \\text{Mạch đúng})',
     likedByEmails: ['linh.tran@aetheria.edu', 'nam.pham@aetheria.edu'],
     comments: [
       {
@@ -34,7 +34,7 @@ const SEED_POSTS: CommunityPost[] = [
         authorName: 'Thảo Linh',
         authorRole: 'STUDENT',
         authorLevel: 5,
-        content: 'Cảm ơn bạn, mình áp dụng giữ 2 Focus phá khiên xong đánh lượt kế tiếp x1.5 DMG qua luôn!',
+        content: 'Cảm ơn bạn, mình áp dụng giữ 2 Điểm tập trung cho phần câu hỏi vận dụng thấy hiệu quả hơn hẳn!',
         createdAt: daysAgoIso(1),
       },
     ],
@@ -49,9 +49,9 @@ const SEED_POSTS: CommunityPost[] = [
     authorBadgeCount: 4,
     gradeLevel: 11,
     category: 'FORMULA',
-    title: 'Tóm tắt nhanh công thức Giới hạn dãy số & Logarit (Ôn SS2 – SS3 Toán 11)',
+    title: 'Tóm tắt công thức Giới hạn dãy số & Logarit (Ôn Cuối kỳ I – Giữa kỳ II Toán 11)',
     content:
-      'Khi gặp giới hạn phân thức bậc nhất/bậc hai của n, cứ chia cả tử và mẫu cho lũy thừa bậc cao nhất của n. Với Logarit nhớ đổi về cùng cơ số trước khi trừ hoặc cộng nhé!',
+      'Khi tính giới hạn phân thức hữu tỉ theo n, chia cả tử và mẫu cho lũy thừa bậc cao nhất của n. Với biểu thức Logarit, luôn kiểm tra điều kiện xác định và đưa về cùng cơ số trước khi biến đổi.',
     formula: '\\lim_{n \\to +\\infty} \\frac{an + b}{cn + d} = \\frac{a}{c}, \\qquad \\log_a(a^k) = k',
     likedByEmails: ['huy.nguyen@aetheria.edu'],
     comments: [],
@@ -66,9 +66,9 @@ const SEED_POSTS: CommunityPost[] = [
     authorBadgeCount: 7,
     gradeLevel: 12,
     category: 'SUMMARY',
-    title: 'Tổng hợp nhanh Tích phân & Mặt phẳng Oxyz để cày Endless Toán 12',
+    title: 'Hệ thống hóa Tích phân & Mặt phẳng Oxyz cho Chế độ Ôn tập Liên tục Toán 12',
     content:
-      'Trong Endless Toán 12 rất hay hỏi nguyên hàm lũy thừa và vectơ pháp tuyến của mặt phẳng. Chỉ cần nhớ hệ số đứng trước x, y, z chính là tọa độ vectơ pháp tuyến n = (A; B; C).',
+      'Trong các chặng ôn tập Toán 12 rất thường gặp nguyên hàm hàm lũy thừa và xác định vectơ pháp tuyến của mặt phẳng. Chỉ cần nắm chắc hệ số đứng trước x, y, z chính là tọa độ vectơ pháp tuyến n = (A; B; C).',
     formula: '\\int_a^b x^n\\,dx = \\left.\\frac{x^{n+1}}{n+1}\\right|_a^b \\quad (n \\neq -1)',
     likedByEmails: ['huy.nguyen@aetheria.edu', 'linh.tran@aetheria.edu', 'an.le@aetheria.edu'],
     comments: [],
@@ -83,11 +83,11 @@ const SEED_FEEDBACKS: FeedbackItem[] = [
     authorName: 'Thảo Linh',
     category: 'FEATURE',
     rating: 5,
-    title: 'Rất thích chế độ Endless và Huy hiệu 4 mùa thi!',
+    title: 'Chế độ Ôn tập Liên tục và Huy hiệu 4 kỳ học rất hữu ích',
     message:
-      'Chế độ Endless ôn Toán rất cuốn, mong nhóm sớm mở thêm môn Vật lý 10–12 để bọn mình cày song song với Toán.',
+      'Phần ôn tập liên tục theo chặng giúp mình rèn phản xạ giải bài Toán khá tốt, mong nhóm sớm mở thêm môn Vật lý 10–12.',
     status: 'REVIEWING',
-    adminReply: 'Cảm ơn Thảo Linh! Đội ngũ đang chuẩn bị bộ câu hỏi Vật lý 10–12 chuẩn KaTeX cho đợt mở khóa kế tiếp.',
+    adminReply: 'Cảm ơn Thảo Linh! Nhóm đang biên soạn học liệu và ngân hàng câu hỏi Vật lý 10–12 cho đợt cập nhật sắp tới.',
     createdAt: daysAgoIso(2),
   },
 ];
@@ -309,7 +309,7 @@ export const useCommunityStore = create<CommunityStoreState>()(
         })),
     }),
     {
-      name: 'studyverse_community_v1',
+      name: 'studyverse_community_v2',
       storage: createJSONStorage(() => localStorage),
     },
   ),

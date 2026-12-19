@@ -19,12 +19,12 @@ import { QuestStatus, xpRequiredForLevel } from '@studyverse/shared';
 import { useGameStore } from '@/stores/gameStore';
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/world', label: 'World Map', icon: Compass },
-  { href: '/battle', label: 'Boss Arena', icon: Swords },
-  { href: '/quests', label: 'Quests', icon: ScrollText },
+  { href: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+  { href: '/world', label: 'Bản đồ Kiến thức', icon: Compass },
+  { href: '/battle', label: 'Đánh giá', icon: Swords },
+  { href: '/quests', label: 'Nhiệm vụ', icon: ScrollText },
   { href: '/community', label: 'Cộng đồng', icon: Users },
-  { href: '/feedback', label: 'Feedback', icon: MessageSquareHeart },
+  { href: '/feedback', label: 'Góp ý', icon: MessageSquareHeart },
 ];
 
 export function GameHud() {
@@ -53,8 +53,8 @@ export function GameHud() {
             <div className="hidden h-6 w-px bg-white/10 md:block" />
 
             <div className="hidden items-center gap-3 md:flex">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-extrabold text-slate-950">
-                Lv.{character.level}
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-violet-500 to-cyan-400 text-[11px] font-extrabold text-slate-950">
+                C.{character.level}
               </div>
               <div className="w-36">
                 <div className="flex items-center justify-between text-[11px]">
@@ -62,12 +62,12 @@ export function GameHud() {
                     {character.displayName}
                     {userRole === 'ADMIN' && (
                       <span className="rounded bg-rose-500/25 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-200 ring-1 ring-rose-400/40">
-                        ADMIN
+                        QUẢN TRỊ
                       </span>
                     )}
                   </span>
                   <span className="font-mono-num text-violet-300">
-                    {character.currentXp}/{nextXp} XP
+                    {character.currentXp}/{nextXp} KN
                   </span>
                 </div>
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
@@ -111,13 +111,13 @@ export function GameHud() {
 
           {/* Resources + AURA Trigger */}
           <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-xs font-bold text-amber-300">
+            <div className="flex items-center gap-1.5 rounded-xl border border-amber-400/25 bg-amber-400/10 px-2.5 py-1.5 text-xs font-bold text-amber-300" title="Điểm tích lũy">
               <Coins className="h-3.5 w-3.5" />
               <span className="font-mono-num">{character.gold}</span>
             </div>
-            <div className="hidden items-center gap-1 rounded-xl border border-orange-400/20 bg-orange-400/10 px-2.5 py-1.5 text-xs font-semibold text-orange-300 sm:flex">
+            <div className="hidden items-center gap-1 rounded-xl border border-orange-400/20 bg-orange-400/10 px-2.5 py-1.5 text-xs font-semibold text-orange-300 sm:flex" title="Chuỗi ngày học liên tiếp">
               <Flame className="h-3.5 w-3.5" />
-              <span className="font-mono-num">{character.streakDays}d</span>
+              <span className="font-mono-num">{character.streakDays} ngày</span>
             </div>
             <button
               type="button"
@@ -125,7 +125,7 @@ export function GameHud() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400/15 px-3 py-1.5 text-xs font-bold text-cyan-200 ring-1 ring-cyan-400/40 transition hover:bg-cyan-400/25"
             >
               <Bot className="h-4 w-4" />
-              <span>AURA</span>
+              <span>Trợ lý AI</span>
             </button>
             <button
               type="button"

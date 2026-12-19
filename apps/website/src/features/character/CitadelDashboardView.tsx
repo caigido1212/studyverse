@@ -58,12 +58,12 @@ export function CitadelDashboardView() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-2 rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-1 text-xs font-semibold text-violet-200">
                 <Sparkles className="h-3.5 w-3.5" />
-                Nexus Citadel • RPG Dashboard
+                Trung tâm Học tập • Tổng quan
               </span>
               {userRole === 'ADMIN' && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-xs font-extrabold text-rose-200">
                   <ShieldAlert className="h-3.5 w-3.5" />
-                  QUẢN TRỊ VIÊN (ADMIN)
+                  QUẢN TRỊ VIÊN
                 </span>
               )}
               <Link
@@ -71,7 +71,7 @@ export function CitadelDashboardView() {
                 className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
               >
                 <Settings2 className="h-3 w-3" />
-                Đổi Nhân vật / Lớp
+                Cập nhật Hồ sơ / Khối lớp
               </Link>
             </div>
 
@@ -88,7 +88,7 @@ export function CitadelDashboardView() {
               <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3">
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <Heart className="h-3.5 w-3.5 text-emerald-400" />
-                  Max HP
+                  Độ bền
                 </div>
                 <div className="font-mono-num mt-1 text-lg font-bold text-white">
                   {character.maxHp}
@@ -97,7 +97,7 @@ export function CitadelDashboardView() {
               <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3">
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <Zap className="h-3.5 w-3.5 text-cyan-400" />
-                  Base ATK
+                  Chỉ số Tư duy
                 </div>
                 <div className="font-mono-num mt-1 text-lg font-bold text-white">
                   {character.baseAtk}
@@ -106,7 +106,7 @@ export function CitadelDashboardView() {
               <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3">
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <Coins className="h-3.5 w-3.5 text-amber-400" />
-                  Gold
+                  Điểm tích lũy
                 </div>
                 <div className="font-mono-num mt-1 text-lg font-bold text-amber-300">
                   {character.gold}
@@ -115,7 +115,7 @@ export function CitadelDashboardView() {
               <div className="rounded-2xl border border-white/10 bg-slate-950/60 p-3">
                 <div className="flex items-center gap-1.5 text-xs text-slate-400">
                   <ScrollText className="h-3.5 w-3.5 text-violet-400" />
-                  Quests
+                  Nhiệm vụ
                 </div>
                 <div className="font-mono-num mt-1 text-lg font-bold text-violet-200">
                   {completedQuestsCount}/{quests.length}
@@ -125,13 +125,13 @@ export function CitadelDashboardView() {
 
             <div className="mt-5 grid max-w-lg gap-3 sm:grid-cols-2">
               <StatBar
-                label={`RPG Level ${character.level}`}
+                label={`Cấp độ Học tập: Cấp ${character.level}`}
                 value={character.currentXp}
                 max={nextXp}
                 colorClass="bg-gradient-to-r from-violet-500 to-cyan-400"
               />
               <StatBar
-                label="Mastery Kiến thức"
+                label="Mức độ Làm chủ Kiến thức"
                 value={overallMastery}
                 max={100}
                 colorClass="bg-gradient-to-r from-cyan-400 to-emerald-400"
@@ -148,8 +148,8 @@ export function CitadelDashboardView() {
               <div className="flex items-center gap-3">
                 <Compass className="h-6 w-6 text-cyan-300" />
                 <div>
-                  <div className="font-display font-bold text-white">Mở World Map Aetheria</div>
-                  <div className="text-xs text-cyan-100/80">Chọn vùng đất & theo dõi Mastery</div>
+                  <div className="font-display font-bold text-white">Mở Bản đồ Kiến thức</div>
+                  <div className="text-xs text-cyan-100/80">Chọn khối lớp 6–12, phân khu môn học & 4 kỳ đánh giá</div>
                 </div>
               </div>
               <ArrowRight className="h-4 w-4 text-cyan-300 transition group-hover:translate-x-1" />
@@ -163,10 +163,10 @@ export function CitadelDashboardView() {
                 <BookOpen className="h-6 w-6 text-violet-300" />
                 <div>
                   <div className="font-display font-bold text-white">
-                    Lesson Codex {lessonCompleted ? '• Đã xong' : '• +50 XP'}
+                    Tài liệu Bài giảng {lessonCompleted ? '• Đã hoàn thành' : '• +50 điểm KN'}
                   </div>
                   <div className="text-xs text-violet-100/80">
-                    Học lý thuyết KaTeX & vượt Checkpoint
+                    Ôn lý thuyết chuẩn KaTeX & câu hỏi củng cố
                   </div>
                 </div>
               </div>
@@ -181,10 +181,10 @@ export function CitadelDashboardView() {
                 <InfinityIcon className="h-6 w-6 text-rose-300" />
                 <div>
                   <div className="font-display font-bold text-white">
-                    Endless Toán {character.gradeLevel} • Best Wave {bestEndlessWave}
+                    Ôn tập Liên tục Toán {character.gradeLevel} • Kỷ lục: Chặng {bestEndlessWave}
                   </div>
                   <div className="text-xs text-rose-100/80">
-                    Ôn tập vĩnh viễn & chinh phục 4 Season Bosses
+                    Luyện tập không giới hạn & rèn phản xạ 4 kỳ kiểm tra
                   </div>
                 </div>
               </div>
@@ -200,13 +200,13 @@ export function CitadelDashboardView() {
           <div className="flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-300" />
             <h2 className="font-display text-lg font-bold text-white">
-              Tủ Huy hiệu (Elite • 4 Season Boss • Endless)
+              Huy hiệu Thành tích (Chuyên đề • 4 Kỳ Đánh giá • Ôn tập Liên tục)
             </h2>
           </div>
           <span className="font-mono-num text-xs font-bold text-amber-300">
             {earnedBadges.length} Huy hiệu •{' '}
             <Link href="/community?tab=leaderboard" className="text-cyan-300 underline hover:text-cyan-200">
-              Xem BXH Huy hiệu →
+              Xem Bảng xếp hạng →
             </Link>
           </span>
         </div>
@@ -214,15 +214,15 @@ export function CitadelDashboardView() {
         {earnedBadges.length === 0 ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4 text-xs text-slate-400">
             <span>
-              Chưa có huy hiệu nào. Hãy vào <strong className="text-cyan-300">World Map</strong> và
-              đánh bại Elite, Boss mùa (SS1–SS4) hoặc vượt Wave 3 Endless Toán để nhận Huy hiệu đầu tiên!
+              Bạn chưa đạt huy hiệu nào. Hãy vào <strong className="text-cyan-300">Bản đồ Kiến thức</strong> và
+              hoàn thành bài kiểm tra Chuyên đề, Đánh giá 4 kỳ hoặc vượt Chặng 3 Ôn tập Liên tục!
             </span>
             <Link
               href="/world"
               className="inline-flex items-center gap-1 rounded-xl bg-violet-600 px-3 py-1.5 font-bold text-white hover:bg-violet-500"
             >
               <Swords className="h-3.5 w-3.5" />
-              Săn Huy hiệu ngay
+              Bắt đầu Đánh giá
             </Link>
           </div>
         ) : (
@@ -272,10 +272,10 @@ export function CitadelDashboardView() {
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
                         {q.type === 'CROSS_REALM_COMBO'
-                          ? 'Kết hợp Đa Vùng • XP x2'
+                          ? 'Kết hợp Liên chuyên đề • Tăng cấp nhanh'
                           : q.type === 'DAILY'
-                            ? 'Daily Quest'
-                            : 'Main Story'}
+                            ? 'Nhiệm vụ Hàng ngày'
+                            : 'Nhiệm vụ Trọng tâm'}
                       </span>
                       <h3 className="mt-0.5 text-sm font-bold text-white">{q.title}</h3>
                       <p className="mt-1 text-xs text-slate-400">{q.description}</p>
@@ -303,8 +303,8 @@ export function CitadelDashboardView() {
                     )}
                   </div>
                   <div className="mt-2.5 flex items-center gap-3 text-[11px] font-semibold text-slate-300">
-                    <span className="text-violet-300">+{q.rewardXp} XP</span>
-                    <span className="text-amber-300">+{q.rewardGold} Gold</span>
+                    <span className="text-violet-300">+{q.rewardXp} điểm KN</span>
+                    <span className="text-amber-300">+{q.rewardGold} điểm tích lũy</span>
                   </div>
                 </div>
               ))}
@@ -316,11 +316,11 @@ export function CitadelDashboardView() {
             <div className="flex items-center gap-2">
               <ShoppingBag className="h-5 w-5 text-amber-300" />
               <h2 className="font-display text-lg font-bold text-white">
-                Citadel Supply (Vật phẩm Combat)
+                Học cụ Hỗ trợ (Dùng trong Đánh giá)
               </h2>
             </div>
             <span className="font-mono-num text-xs font-bold text-amber-300">
-              {character.gold} Gold
+              {character.gold} điểm
             </span>
           </div>
 
@@ -350,7 +350,7 @@ export function CitadelDashboardView() {
                   disabled={character.gold < item.priceGold}
                   className="shrink-0 rounded-xl border border-amber-400/40 bg-amber-400/15 px-3 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-400/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Mua • {item.priceGold}G
+                  Đổi • {item.priceGold} điểm
                 </button>
               </div>
             ))}
@@ -365,7 +365,7 @@ export function CitadelDashboardView() {
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-rose-300" />
               <h2 className="font-display text-lg font-bold text-white">
-                Bảng Quản trị Tài khoản (Chỉ hiển thị cho Admin)
+                Quản trị Tài khoản Học sinh (Chỉ dành cho Quản trị viên)
               </h2>
             </div>
             <span className="rounded-full bg-rose-500/15 px-3 py-1 text-xs font-bold text-rose-200">

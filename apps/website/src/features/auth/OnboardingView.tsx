@@ -6,10 +6,10 @@ import { ArrowRight, BookOpen, Shield, Sparkles, Swords, Wand2 } from 'lucide-re
 import { useGameStore } from '@/stores/gameStore';
 
 const AVATAR_PRESETS = [
-  { id: 'scholar_arcane', name: 'Arcane Mage', desc: 'Tinh thông biểu thức & logic', icon: Wand2, accent: 'text-violet-300' },
-  { id: 'scholar_knight', name: 'Quantum Knight', desc: 'Bền bỉ trong Boss Battle', icon: Shield, accent: 'text-cyan-300' },
-  { id: 'scholar_blade', name: 'Aether Striker', desc: 'Tối ưu chuỗi Combo nhanh', icon: Swords, accent: 'text-rose-300' },
-  { id: 'scholar_sage', name: 'Codex Sage', desc: 'Thạo lý thuyết & phân tích', icon: BookOpen, accent: 'text-amber-300' },
+  { id: 'scholar_arcane', name: 'Định hướng Đại số & Logic', desc: 'Tập trung tư duy suy luận & biến đổi biểu thức', icon: Wand2, accent: 'text-violet-300' },
+  { id: 'scholar_knight', name: 'Định hướng Ôn thi Vững chắc', desc: 'Chú trọng nắm chắc kiến thức nền tảng', icon: Shield, accent: 'text-cyan-300' },
+  { id: 'scholar_blade', name: 'Định hướng Giải nhanh Trắc nghiệm', desc: 'Tối ưu tốc độ và độ chính xác theo mạch', icon: Swords, accent: 'text-rose-300' },
+  { id: 'scholar_sage', name: 'Định hướng Nghiên cứu Lý thuyết', desc: 'Đào sâu định lý, chứng minh và ứng dụng', icon: BookOpen, accent: 'text-amber-300' },
 ] as const;
 
 const TEXTBOOKS = [
@@ -58,7 +58,7 @@ export function OnboardingView() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-200 ring-1 ring-violet-400/35">
               <Sparkles className="h-3.5 w-3.5" />
-              Onboarding • Khởi tạo Nhân vật RPG
+              Thiết lập Hồ sơ Học tập
             </span>
             {userEmail && (
               <span className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-300">
@@ -67,31 +67,31 @@ export function OnboardingView() {
             )}
           </div>
           <h1 className="mt-3 font-display text-2xl font-extrabold text-white sm:text-3xl">
-            {hasCharacter ? 'Chỉnh sửa Hồ sơ Arcane Scholar' : 'Định danh Arcane Scholar của bạn'}
+            {hasCharacter ? 'Cập nhật Hồ sơ Học tập' : 'Thiết lập Hồ sơ Học sinh'}
           </h1>
           <p className="mt-1 text-sm text-slate-400">
             {hasCharacter
-              ? 'Cập nhật tên nhân vật, hình tượng, khối lớp hoặc bộ sách giáo khoa của bạn.'
-              : 'Nhân vật mới sẽ bắt đầu từ Level 1 (100 HP • 20 ATK • 100 Gold).'}
+              ? 'Điều chỉnh họ tên hiển thị, định hướng học tập, khối lớp hoặc bộ sách giáo khoa.'
+              : 'Hồ sơ mới khởi đầu ở Cấp 1 (100 Độ bền • 20 Chỉ số Tư duy • 100 điểm tích lũy).'}
           </p>
         </div>
 
         <div className="space-y-6">
           <div>
             <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-300">
-              1. Tên nhân vật <span className="text-rose-400">*</span>
+              1. Họ tên hiển thị <span className="text-rose-400">*</span>
             </label>
             <input
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Nhập tên nhân vật của bạn (VD: Gia Huy, Thảo Vy...)"
+              placeholder="Nhập họ tên của bạn (VD: Nguyễn Gia Huy, Trần Thảo Vy...)"
               className="w-full rounded-xl border border-white/15 bg-slate-950/75 px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
             />
           </div>
 
           <div>
             <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-300">
-              2. Chọn Hình tượng Học giả
+              2. Chọn Định hướng Học tập
             </label>
             <div className="grid gap-3 sm:grid-cols-2">
               {AVATAR_PRESETS.map((preset) => {
@@ -173,7 +173,7 @@ export function OnboardingView() {
           type="submit"
           className="mt-7 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
         >
-          {hasCharacter ? 'Lưu thay đổi & Quay lại Dashboard' : 'Khởi hành tới Nexus Citadel Dashboard'}
+          {hasCharacter ? 'Lưu thay đổi & Quay lại Tổng quan' : 'Hoàn tất & Vào Trung tâm Học tập'}
           <ArrowRight className="h-4 w-4" />
         </button>
       </form>

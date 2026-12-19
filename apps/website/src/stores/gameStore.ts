@@ -61,24 +61,24 @@ function createFreshInventory(startingQty = 1): InventoryItem[] {
   return [
     {
       code: 'hp_potion',
-      name: 'Elixir of Clarity',
-      description: 'Hồi 35% Max HP ngay lập tức trong trận đấu (tối đa 2 bình/trận).',
+      name: 'Thẻ Hồi phục',
+      description: 'Khôi phục 35% Độ bền ngay trong bài đánh giá (tối đa 2 lần/lượt thi).',
       type: ItemType.CONSUMABLE,
       priceGold: 40,
       quantity: startingQty,
     },
     {
       code: 'aegis_scroll',
-      name: 'Aegis Scroll',
-      description: 'Chặn sát thương 1 lần trả lời sai kế tiếp và giữ nguyên chuỗi Combo.',
+      name: 'Thẻ Bảo toàn',
+      description: 'Chặn trừ Độ bền cho 1 câu trả lời chưa đúng và giữ nguyên mạch trả lời đúng.',
       type: ItemType.CONSUMABLE,
       priceGold: 50,
       quantity: startingQty,
     },
     {
       code: 'oracle_crystal',
-      name: 'Oracle Crystal',
-      description: 'Mở gợi ý Socratic chuyên sâu từ AURA mà không mất lượt.',
+      name: 'Thẻ Gợi ý Chuyên sâu',
+      description: 'Mở hướng dẫn từng bước từ Trợ lý Học tập AI mà không mất lượt.',
       type: ItemType.CONSUMABLE,
       priceGold: 30,
       quantity: startingQty,
@@ -92,8 +92,8 @@ function createFreshQuests(): QuestItem[] {
       id: 'uq_main_01',
       code: 'main_complete_lesson_01',
       type: QuestType.MAIN_STORY,
-      title: 'Giải mã Codex Tiên Đề',
-      description: 'Hoàn thành bài học mẫu trong Lesson Codex kèm câu hỏi Checkpoint.',
+      title: 'Hoàn thành Bài giảng Tập hợp',
+      description: 'Đọc lý thuyết chuẩn hóa và vượt qua câu hỏi củng cố trong Tài liệu Bài giảng.',
       status: QuestStatus.ACTIVE,
       currentCount: 0,
       targetCount: 1,
@@ -104,8 +104,8 @@ function createFreshQuests(): QuestItem[] {
       id: 'uq_main_02',
       code: 'main_defeat_season_boss',
       type: QuestType.MAIN_STORY,
-      title: 'Chinh phục Boss Mùa Thi (SS1–SS4)',
-      description: 'Đánh bại bất kỳ Boss mùa (Giữa Kì 1 → Cuối Kì 2) nào tại Toán 10–12 để nhận Huy hiệu.',
+      title: 'Hoàn thành Kỳ Đánh giá Định kỳ',
+      description: 'Vượt qua một kỳ đánh giá (Giữa kỳ I → Cuối kỳ II) môn Toán 10–12 để nhận Huy hiệu.',
       status: QuestStatus.ACTIVE,
       currentCount: 0,
       targetCount: 1,
@@ -116,36 +116,36 @@ function createFreshQuests(): QuestItem[] {
       id: 'uq_combo_01',
       code: 'combo_fast_lv_01',
       type: QuestType.CROSS_REALM_COMBO,
-      title: 'Liên Kết Đa Vùng: Học + Thực Chiến (Lên LV nhanh)',
-      description: 'Kết hợp 2 mục tiêu: hoàn thành Lesson Codex và hạ 1 Elite hoặc Season Boss bất kỳ. (Có thể Skip nếu muốn đi thẳng tuyến chính.)',
+      title: 'Lộ trình Kết hợp: Lý thuyết & Thực hành (Tăng cấp nhanh)',
+      description: 'Hoàn thành Tài liệu Bài giảng kết hợp vượt 1 Bài kiểm tra Nâng cao hoặc Kỳ Đánh giá. (Có thể bỏ qua nếu muốn đi thẳng lộ trình chính.)',
       status: QuestStatus.ACTIVE,
       currentCount: 0,
       targetCount: 2,
       rewardXp: 240,
       rewardGold: 110,
       skippable: true,
-      linkedRealms: ['Axiom Spire (Toán)', 'Boss Arena (4 SS / Elite)'],
+      linkedRealms: ['Bài giảng Toán', 'Đánh giá Định kỳ'],
     },
     {
       id: 'uq_combo_02',
       code: 'combo_endless_rush',
       type: QuestType.CROSS_REALM_COMBO,
-      title: 'Liên Kết Vô Tận: Tập Huấn Đa Chiều (Lên LV nhanh)',
-      description: 'Vượt mốc 3 Wave trong chế độ Endless Toán (Lớp 10, 11 hoặc 12) để nhận gói XP tăng tốc. (Có thể Skip.)',
+      title: 'Lộ trình Kết hợp: Ôn tập Liên tục (Tăng cấp nhanh)',
+      description: 'Vượt tối thiểu 3 chặng trong Chế độ Ôn tập Liên tục môn Toán (Lớp 10, 11 hoặc 12). (Có thể bỏ qua.)',
       status: QuestStatus.ACTIVE,
       currentCount: 0,
       targetCount: 3,
       rewardXp: 280,
       rewardGold: 130,
       skippable: true,
-      linkedRealms: ['Chiều 10–12', 'Endless Arena'],
+      linkedRealms: ['Khối 10–12', 'Ôn tập Liên tục'],
     },
     {
       id: 'uq_daily_01',
       code: 'daily_ready_for_battle',
       type: QuestType.DAILY,
-      title: 'Khởi hành tại Nexus Citadel',
-      description: 'Tạo nhân vật và bước vào Nexus Citadel để nhận quỹ khởi đầu.',
+      title: 'Khởi động Học tập Hàng ngày',
+      description: 'Đăng nhập Trung tâm Học tập và rà soát mục tiêu học tập trong ngày.',
       status: QuestStatus.COMPLETED,
       currentCount: 1,
       targetCount: 1,
@@ -157,8 +157,21 @@ function createFreshQuests(): QuestItem[] {
 
 function ensureComboQuestsPresent(existing: QuestItem[]): QuestItem[] {
   const defaults = createFreshQuests();
-  const codes = new Set(existing.map((q) => q.code));
-  const merged = [...existing];
+  const defaultByCode = new Map(defaults.map((q) => [q.code, q]));
+  const merged = existing.map((q) => {
+    const match =
+      defaultByCode.get(q.code) ??
+      (q.code === 'main_defeat_sentinel' ? defaultByCode.get('main_defeat_season_boss') : undefined);
+    if (!match) return q;
+    return {
+      ...q,
+      title: match.title,
+      description: match.description,
+      linkedRealms: match.linkedRealms,
+      skippable: match.skippable,
+    };
+  });
+  const codes = new Set(merged.map((q) => q.code));
   for (const dq of defaults) {
     if (dq.type === QuestType.CROSS_REALM_COMBO && !codes.has(dq.code)) {
       merged.push(dq);
@@ -167,12 +180,21 @@ function ensureComboQuestsPresent(existing: QuestItem[]): QuestItem[] {
   return merged;
 }
 
+function normalizeInventoryLabels(existing: InventoryItem[]): InventoryItem[] {
+  const defaults = createFreshInventory();
+  const defaultByCode = new Map(defaults.map((i) => [i.code, i]));
+  return existing.map((item) => {
+    const match = defaultByCode.get(item.code);
+    return match ? { ...item, name: match.name, description: match.description } : item;
+  });
+}
+
 function createEmptyCharacter(email: string): CharacterProfile {
   return {
     id: `char_${email.replace(/[^a-z0-9]/gi, '_')}`,
     displayName: '',
     avatarId: 'scholar_arcane',
-    equippedTitle: 'Tân Học Giả',
+    equippedTitle: 'Học sinh Khởi đầu',
     gradeLevel: 10,
     textbookSlug: 'kntt',
     level: 1,
@@ -195,9 +217,9 @@ function createAdminAccount(): StoredAccount {
     hasCharacter: true,
     character: {
       id: 'char_admin_root',
-      displayName: 'Admin STUDYVERSE',
+      displayName: 'Quản trị viên STUDYVERSE',
       avatarId: 'scholar_sage',
-      equippedTitle: 'Kiến Trúc Sư Aetheria',
+      equippedTitle: 'Quản trị Hệ thống',
       gradeLevel: 12,
       textbookSlug: 'kntt',
       level: adminLevel,
@@ -222,7 +244,7 @@ const DEFAULT_WELCOME_MESSAGES: TutorChatMessage[] = [
   {
     id: 'm_welcome',
     role: 'assistant',
-    text: 'Chào Học giả! Ta là AURA — tinh linh dẫn đường của Aetheria. Khi gặp bài khó hoặc muốn phân tích lỗi sai sau trận Boss, cứ hỏi ta. Trong trận đấu đang diễn ra, ta sẽ chỉ gợi mở từng bước chứ không tiết lộ đáp án đâu nhé!',
+    text: 'Chào bạn! Tôi là Trợ lý Học tập AI của STUDYVERSE. Khi gặp khó khăn về lý thuyết, công thức Toán hoặc cần phân tích lỗi sai sau bài đánh giá, hãy đặt câu hỏi tại đây. Trong lúc bạn đang làm bài đánh giá, tôi sẽ hướng dẫn theo phương pháp gợi mở và không tiết lộ trực tiếp đáp án.',
   },
 ];
 
@@ -376,7 +398,7 @@ export const useGameStore = create<GameStoreState>()(
       clearedEncounterIds: [],
       bestEndlessWave: 0,
       auraOpen: false,
-      auraContextLabel: 'Nexus Citadel • Trợ lý Socratic',
+      auraContextLabel: 'Trung tâm Học tập • Hỗ trợ Gợi mở',
       auraHintPayload: null,
       auraMessages: DEFAULT_WELCOME_MESSAGES,
       lastToast: null,
@@ -388,10 +410,10 @@ export const useGameStore = create<GameStoreState>()(
         const state = get();
 
         if (state.isAuthenticated && cookie && state.userEmail.toLowerCase() === cookie.email) {
-          const syncedQuests = ensureComboQuestsPresent(state.quests);
-          if (syncedQuests.length !== state.quests.length) {
-            set({ quests: syncedQuests });
-          }
+          set({
+            quests: ensureComboQuestsPresent(state.quests),
+            inventory: normalizeInventoryLabels(state.inventory),
+          });
           return true;
         }
 
@@ -424,7 +446,7 @@ export const useGameStore = create<GameStoreState>()(
           userRole: account.role,
           accounts: accountsMap,
           character: { ...account.character },
-          inventory: account.inventory.map((i) => ({ ...i })),
+          inventory: normalizeInventoryLabels(account.inventory.map((i) => ({ ...i }))),
           quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
@@ -528,7 +550,7 @@ export const useGameStore = create<GameStoreState>()(
           userRole: account.role,
           accounts: accountsMap,
           character: { ...account.character },
-          inventory: account.inventory.map((i) => ({ ...i })),
+          inventory: normalizeInventoryLabels(account.inventory.map((i) => ({ ...i }))),
           quests: ensureComboQuestsPresent(account.quests.map((q) => ({ ...q }))),
           lessonCompleted: account.lessonCompleted,
           bossDefeated: account.bossDefeated,
@@ -568,7 +590,7 @@ export const useGameStore = create<GameStoreState>()(
               hasCharacter: true,
               character: updatedChar,
             }),
-            lastToast: `Khởi tạo thành công! Chào mừng Học giả ${cleanName} đến với Aetheria!`,
+            lastToast: `Thiết lập thành công! Chào mừng ${cleanName} đến với STUDYVERSE.`,
           };
         }),
 
@@ -585,7 +607,7 @@ export const useGameStore = create<GameStoreState>()(
           clearedEncounterIds: [],
           bestEndlessWave: 0,
           auraOpen: false,
-          lastToast: 'Bạn đã đăng xuất và xóa cookie phiên đăng nhập.',
+          lastToast: 'Bạn đã đăng xuất và xóa phiên đăng nhập.',
         }));
       },
 
@@ -610,8 +632,8 @@ export const useGameStore = create<GameStoreState>()(
             character: result.character,
             accounts: syncActiveAccount(state, { character: result.character }),
             lastToast: result.leveledUp
-              ? `LEVEL UP Lv.${result.character.level}! (+${xp} XP, +${gold} Gold — ${reason})`
-              : `+${xp} XP, +${gold} Gold (${reason})`,
+              ? `Tăng lên Cấp ${result.character.level}! (+${xp} điểm KN, +${gold} điểm tích lũy — ${reason})`
+              : `+${xp} điểm KN, +${gold} điểm tích lũy (${reason})`,
           };
         }),
 
@@ -619,7 +641,7 @@ export const useGameStore = create<GameStoreState>()(
         const state = get();
         const target = state.inventory.find((i) => i.code === code);
         if (!target || state.character.gold < target.priceGold) {
-          set({ lastToast: 'Không đủ Gold để mua vật phẩm này!' });
+          set({ lastToast: 'Chưa đủ điểm tích lũy để đổi học cụ hỗ trợ này.' });
           return false;
         }
 
@@ -635,7 +657,7 @@ export const useGameStore = create<GameStoreState>()(
           character: nextChar,
           inventory: nextInv,
           accounts: syncActiveAccount(state, { character: nextChar, inventory: nextInv }),
-          lastToast: `Đã mua 1x ${target.name} (-${target.priceGold} Gold)`,
+          lastToast: `Đã đổi 1x ${target.name} (-${target.priceGold} điểm tích lũy)`,
         });
         return true;
       },
@@ -685,7 +707,7 @@ export const useGameStore = create<GameStoreState>()(
             character: result.character,
             quests: updatedQuests,
           }),
-          lastToast: 'Hoàn thành Lesson Codex! +50 XP, +25 Gold • Tiến độ Quest đã cập nhật!',
+          lastToast: 'Hoàn thành Bài giảng! +50 điểm KN, +25 điểm tích lũy • Tiến độ nhiệm vụ đã cập nhật.',
         });
         return true;
       },
@@ -739,8 +761,8 @@ export const useGameStore = create<GameStoreState>()(
             quests: updatedQuests,
           }),
           lastToast: !alreadyHasBadge
-            ? `NHẬN HUY HIỆU: "${badge.name}"! (+${xpGranted} XP, +${goldGranted} Gold)`
-            : `Chiến thắng (+${xpGranted} XP, +${goldGranted} Gold)!`,
+            ? `Đạt Huy hiệu: "${badge.name}"! (+${xpGranted} điểm KN, +${goldGranted} điểm tích lũy)`
+            : `Hoàn thành bài đánh giá (+${xpGranted} điểm KN, +${goldGranted} điểm tích lũy)!`,
         });
 
         return {
@@ -792,8 +814,8 @@ export const useGameStore = create<GameStoreState>()(
             quests: updatedQuests,
           }),
           lastToast: badgeUnlocked
-            ? `ENDLESS WAVE ${waveCleared} • Mở khóa "${badgeUnlocked.name}" (+${xpReward} XP, +${goldReward}G)!`
-            : `Vượt Endless Wave ${waveCleared}! (+${xpReward} XP, +${goldReward} Gold)`,
+            ? `Hoàn thành Chặng ${waveCleared} • Mở khóa "${badgeUnlocked.name}" (+${xpReward} điểm KN, +${goldReward} điểm)!`
+            : `Hoàn thành Chặng ${waveCleared} Ôn tập Liên tục (+${xpReward} điểm KN, +${goldReward} điểm tích lũy)`,
         });
 
         return { badgeUnlocked };
@@ -815,7 +837,7 @@ export const useGameStore = create<GameStoreState>()(
               character: result.character,
               quests: nextQuests,
             }),
-            lastToast: `Đã nhận thưởng Quest "${quest.title}": +${quest.rewardXp} XP, +${quest.rewardGold} Gold!`,
+            lastToast: `Đã nhận thưởng nhiệm vụ "${quest.title}": +${quest.rewardXp} điểm KN, +${quest.rewardGold} điểm tích lũy!`,
           };
         }),
 
@@ -830,7 +852,7 @@ export const useGameStore = create<GameStoreState>()(
           return {
             quests: nextQuests,
             accounts: syncActiveAccount(state, { quests: nextQuests }),
-            lastToast: `Đã bỏ qua (Skip) nhiệm vụ kết hợp "${quest.title}". Bạn có thể bật lại bất kỳ lúc nào.`,
+            lastToast: `Đã bỏ qua nhiệm vụ kết hợp "${quest.title}". Bạn có thể bật lại bất kỳ lúc nào.`,
           };
         }),
 
@@ -869,10 +891,10 @@ export const useGameStore = create<GameStoreState>()(
 
           if (lower.includes('đáp án') || lower.includes('chọn câu nào') || lower.includes('kết quả')) {
             reply =
-              'Anti-Spoiler Guard đang bật: Ta không thể tiết lộ trực tiếp đáp án khi thử thách chưa kết thúc. Tuy nhiên ta có thể gợi ý hướng tư duy: ' +
-              (state.auraHintPayload ?? 'Hãy kiểm tra lại điều kiện đầu mút hoặc công thức gốc của chương nhé!');
+              'Chế độ Bảo mật Đáp án đang kích hoạt: Tôi không thể cung cấp trực tiếp đáp án khi bài đánh giá chưa kết thúc. Gợi ý phương pháp giải: ' +
+              (state.auraHintPayload ?? 'Hãy kiểm tra lại điều kiện xác định, đầu mút hoặc công thức nền tảng của chuyên đề.');
           } else if (state.auraHintPayload) {
-            reply = `Gợi ý Socratic cho thử thách hiện tại: ${state.auraHintPayload}`;
+            reply = `Gợi ý tư duy cho câu hỏi hiện tại: ${state.auraHintPayload}`;
           }
 
           return {

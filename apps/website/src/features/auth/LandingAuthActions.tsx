@@ -46,7 +46,7 @@ export function LandingAuthActions({ variant }: LandingAuthActionsProps) {
             className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2 text-sm font-bold text-white transition hover:brightness-110"
           >
             <LayoutDashboard className="h-4 w-4" />
-            {hasCharacter ? `Vào Dashboard (${character.displayName})` : 'Tiếp tục tạo Nhân vật'}
+            {hasCharacter ? `Vào Tổng quan (${character.displayName})` : 'Tiếp tục thiết lập Hồ sơ'}
           </Link>
         </div>
       );
@@ -81,8 +81,8 @@ export function LandingAuthActions({ variant }: LandingAuthActionsProps) {
         >
           <LayoutDashboard className="h-4 w-4" />
           {hasCharacter
-            ? `Tiếp tục hành trình — ${character.displayName}`
-            : 'Hoàn tất tạo Nhân vật'}
+            ? `Tiếp tục học tập — ${character.displayName}`
+            : 'Hoàn tất thiết lập Hồ sơ'}
           <ArrowRight className="h-4 w-4" />
         </Link>
         <Link
@@ -90,7 +90,7 @@ export function LandingAuthActions({ variant }: LandingAuthActionsProps) {
           className="inline-flex items-center gap-2 rounded-2xl border border-cyan-400/40 bg-cyan-500/15 px-5 py-3.5 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25"
         >
           <Compass className="h-4 w-4" />
-          Mở Bản đồ Aetheria
+          Mở Bản đồ Kiến thức
         </Link>
       </div>
     );
@@ -102,7 +102,7 @@ export function LandingAuthActions({ variant }: LandingAuthActionsProps) {
         href="/register"
         className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-500 px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-violet-600/30 transition hover:brightness-110"
       >
-        Tạo tài khoản Học giả
+        Đăng ký Tài khoản Học tập
         <ArrowRight className="h-4 w-4" />
       </Link>
       <Link

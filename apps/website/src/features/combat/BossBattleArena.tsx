@@ -61,7 +61,7 @@ interface CombatSnapshot {
 
 function buildEndlessEnemyStats(wave: number) {
   return {
-    name: `Dị Thường Vô Tận — Wave ${wave}`,
+    name: `Chặng Ôn tập Liên tục #${wave}`,
     maxHp: 85 + (wave - 1) * 20,
     baseAtk: 18 + Math.min(18, (wave - 1) * 2),
   };
@@ -115,8 +115,8 @@ export function BossBattleArena() {
         wavesCleared: 0,
         weakTopics: [],
         logs: [
-          `Chế độ ENDLESS Toán ${grade} bắt đầu! Vượt từng Wave để ôn tập vĩnh viễn và tích lũy XP/Gold.`,
-          'Đạt Wave 3+ để mở khóa Huy hiệu Học Giả Bất Tận!',
+          `Bắt đầu Chế độ Ôn tập Liên tục Toán ${grade}. Hoàn thành từng chặng để củng cố kiến thức và tích điểm.`,
+          'Đạt từ Chặng 3 trở lên để mở khóa Huy hiệu Bền bỉ Ôn luyện.',
         ],
         lastExplanation: null,
         unlockedBadge: null,
@@ -142,8 +142,8 @@ export function BossBattleArena() {
       wavesCleared: 0,
       weakTopics: [],
       logs: [
-        `[${encounter.seasonLabel}] ${encounter.name} xuất hiện (${encounter.maxHp} HP) — Chuyên đề: ${encounter.curriculumFocus}.`,
-        `Đánh bại để nhận Huy hiệu: ${encounter.rewardBadge.name}!`,
+        `[${encounter.seasonLabel}] ${encounter.name} — Chuyên đề: ${encounter.curriculumFocus}.`,
+        `Hoàn thành bài đánh giá để nhận Huy hiệu: ${encounter.rewardBadge.name}.`,
       ],
       lastExplanation: null,
       unlockedBadge: null,
@@ -168,10 +168,10 @@ export function BossBattleArena() {
   const oracleQty = inventory.find((i) => i.code === 'oracle_crystal')?.quantity ?? 0;
 
   const bossDisplayName = isEndless
-    ? `Dị Thường Vô Tận — Wave ${battle.waveNumber}`
+    ? `Chặng Ôn tập Liên tục #${battle.waveNumber}`
     : encounter.name;
   const bossSubtitle = isEndless
-    ? `ENDLESS MODE • Toán Lớp ${grade} (Ôn vĩnh viễn)`
+    ? `ÔN TẬP LIÊN TỤC • Toán Lớp ${grade}`
     : `${encounter.seasonLabel} • Toán Lớp ${encounter.gradeLevel}`;
 
   const handleUsePotion = () => {
@@ -183,7 +183,7 @@ export function BossBattleArena() {
       ...prev,
       playerHp: Math.min(character.maxHp, prev.playerHp + heal),
       potionsUsed: prev.potionsUsed + 1,
-      logs: [`Dùng Elixir of Clarity hồi +${heal} HP!`, ...prev.logs].slice(0, 6),
+      logs: [`Sử dụng Thẻ Hồi phục: khôi phục +${heal} Độ bền.`, ...prev.logs].slice(0, 6),
     }));
   };
 
@@ -193,14 +193,14 @@ export function BossBattleArena() {
     setBattle((prev) => ({
       ...prev,
       aegisActive: true,
-      logs: ['Kích hoạt Aegis Scroll: chặn 1 đòn phản công và giữ Combo!', ...prev.logs].slice(0, 6),
+      logs: ['Kích hoạt Thẻ Bảo toàn: bảo vệ Độ bền và mạch trả lời đúng cho 1 lần sai.', ...prev.logs].slice(0, 6),
     }));
   };
 
   const handleUseOracle = () => {
     if (battle.status !== BattleStatus.IN_PROGRESS) return;
     if (!consumeItem('oracle_crystal')) return;
-    openAura(`Battle (Active) • ${bossDisplayName}`, currentQuestion.hint);
+    openAura(`Bài đánh giá đang diễn ra • ${bossDisplayName}`, currentQuestion.hint);
   };
 
   const handleExecuteTurn = () => {
@@ -248,7 +248,7 @@ export function BossBattleArena() {
         nextShield = Math.max(0, nextShield - breakPower);
         if (nextShield === 0 && nextBossHp > 0) {
           nextStunned = true;
-          logLine = `VỠ KHIÊN! ${cfg.label} gây ${dmg} DMG — Boss bị choáng 1 lượt (lượt sau x1.5 DMG)!`;
+          logLine = `Vượt Chướng ngại Chuyên sâu! ${cfg.label} đạt ${dmg} điểm tiến độ — câu kế tiếp được cộng hưởng x1,5 hiệu quả.`;
         }
       }
 
@@ -260,7 +260,7 @@ export function BossBattleArena() {
       ) {
         nextShieldTriggered = true;
         nextShield = encounter.shieldHitsReq;
-        logLine = `${cfg.label} gây ${dmg} DMG! Boss kích hoạt KHIÊN HỖN LOẠN (${nextShield} lớp) — Hãy dùng OVERDRIVE!`;
+        logLine = `${cfg.label} đạt ${dmg} điểm tiến độ. Xuất hiện Chướng ngại Chuyên sâu (${nextShield} lớp) — nên chọn Giải nâng cao.`;
       }
 
       if (nextBossHp <= 0) {
@@ -280,7 +280,7 @@ export function BossBattleArena() {
           if (waveRes.badgeUnlocked) {
             unlockedBadge = waveRes.badgeUnlocked;
           }
-          logLine = `VƯỢT WAVE ${nextWavesCleared}! Hồi +${waveHeal} HP, nhận +35 XP & +20G → Sang Wave ${nextWaveNumber}!`;
+          logLine = `Hoàn thành Chặng ${nextWavesCleared}! Khôi phục +${waveHeal} Độ bền, thưởng +35 KN & +20 điểm → Chuyển sang Chặng ${nextWaveNumber}.`;
         } else {
           nextStatus = BattleStatus.VICTORY;
           const res = recordEncounterVictory({
@@ -296,10 +296,10 @@ export function BossBattleArena() {
             isFirstClear: res.isFirstClear,
           };
           unlockedBadge = encounter.rewardBadge;
-          logLine = `CHIẾN THẮNG! Hạ gục ${encounter.name} và nhận Huy hiệu "${encounter.rewardBadge.name}"!`;
+          logLine = `Hoàn thành xuất sắc ${encounter.name} và đạt Huy hiệu "${encounter.rewardBadge.name}"!`;
         }
       } else if (!logLine) {
-        logLine = `Chính xác! ${cfg.label} gây ${dmg} DMG (Combo x${nextCombo}).`;
+        logLine = `Chính xác! ${cfg.label} ghi +${dmg} điểm tiến độ (Mạch đúng x${nextCombo}).`;
       }
     } else {
       if (!nextWeak.includes(currentQuestion.topicTag)) {
@@ -308,7 +308,7 @@ export function BossBattleArena() {
 
       if (nextAegis) {
         nextAegis = false;
-        logLine = 'Aegis Scroll chặn toàn bộ sát thương và bảo toàn chuỗi Combo!';
+        logLine = 'Thẻ Bảo toàn đã giữ nguyên Độ bền và mạch trả lời đúng cho câu vừa rồi.';
       } else {
         nextCombo = 0;
         const incoming = wasStunned
@@ -318,12 +318,12 @@ export function BossBattleArena() {
         if (nextPlayerHp <= 0) {
           nextStatus = BattleStatus.DEFEAT;
           logLine = isEndless
-            ? `Dừng bước ở Wave ${battle.waveNumber} (Đã vượt ${battle.wavesCleared} Wave). Xem Weakness Report!`
-            : `Bạn chịu ${incoming} DMG và gục ngã. Xem Weakness Report (Không mất XP/Gold)!`;
+            ? `Dừng lại ở Chặng ${battle.waveNumber} (Đã vượt ${battle.wavesCleared} chặng). Xem Báo cáo Lỗ hổng Kiến thức.`
+            : `Hết Độ bền (-${incoming}). Hãy xem Báo cáo Lỗ hổng Kiến thức để ôn lại (không bị trừ điểm tích lũy).`;
         } else if (wasStunned) {
-          logLine = 'Sai đáp án nhưng Boss đang choáng nên không thể phản công!';
+          logLine = 'Chưa chính xác, nhưng đang ở lượt bảo toàn sau khi vượt chướng ngại nên không bị trừ Độ bền.';
         } else {
-          logLine = `Chưa chính xác! Đối thủ phản công gây ${incoming} sát thương.`;
+          logLine = `Chưa chính xác — Độ bền giảm ${incoming}. Hãy xem lời giải bên dưới để rút kinh nghiệm.`;
         }
       }
     }
@@ -402,7 +402,15 @@ export function BossBattleArena() {
                     : 'bg-white/5 text-slate-300 hover:bg-white/10'
                 }`}
               >
-                {e.type === BossType.ELITE ? 'Elite' : e.seasonCode}
+                {e.type === BossType.ELITE
+                  ? 'Nâng cao'
+                  : e.seasonCode === 'SS1'
+                    ? 'GK I'
+                    : e.seasonCode === 'SS2'
+                      ? 'CK I'
+                      : e.seasonCode === 'SS3'
+                        ? 'GK II'
+                        : 'CK II'}
               </button>
             );
           })}
@@ -416,7 +424,7 @@ export function BossBattleArena() {
             }`}
           >
             <InfinityIcon className="h-3.5 w-3.5" />
-            Endless
+            Ôn liên tục
           </button>
         </div>
 
@@ -424,7 +432,7 @@ export function BossBattleArena() {
           href="/world"
           className="text-xs font-semibold text-cyan-300 hover:underline"
         >
-          ← Về World Map
+          ← Về Bản đồ Kiến thức
         </Link>
       </div>
 
@@ -436,7 +444,7 @@ export function BossBattleArena() {
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-300">
-                  Arcane Scholar • Lv.{character.level}
+                  Học sinh • Cấp {character.level}
                 </span>
                 <h2 className="font-display text-lg font-bold text-white">
                   {character.displayName}
@@ -446,12 +454,12 @@ export function BossBattleArena() {
                 {battle.combo > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/15 px-2.5 py-1 text-xs font-bold text-amber-300">
                     <Flame className="h-3.5 w-3.5" />
-                    Combo x{battle.combo}
+                    Mạch đúng x{battle.combo}
                   </span>
                 )}
                 {battle.aegisActive && (
                   <span className="rounded-full bg-sky-400/20 px-2.5 py-1 text-xs font-bold text-sky-300">
-                    Aegis ON
+                    Đang Bảo toàn
                   </span>
                 )}
               </div>
@@ -459,13 +467,13 @@ export function BossBattleArena() {
 
             <div className="mt-3 space-y-2.5">
               <StatBar
-                label="HP Nhân vật"
+                label="Độ bền Bài làm"
                 value={battle.playerHp}
                 max={character.maxHp}
                 colorClass="bg-gradient-to-r from-emerald-500 to-teal-300"
               />
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium text-cyan-300">Focus (Mana chiến thuật)</span>
+                <span className="font-medium text-cyan-300">Điểm tập trung (Dùng cho Giải nâng cao)</span>
                 <div className="flex gap-1.5">
                   {Array.from({ length: MAX_FOCUS }).map((_, idx) => (
                     <span
@@ -495,12 +503,12 @@ export function BossBattleArena() {
                 {battle.shieldRemaining > 0 && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/20 px-2.5 py-1 text-xs font-bold text-sky-300 ring-1 ring-sky-400/50">
                     <ShieldAlert className="h-3.5 w-3.5" />
-                    Khiên ({battle.shieldRemaining})
+                    Chướng ngại ({battle.shieldRemaining})
                   </span>
                 )}
                 {battle.bossStunned && (
                   <span className="rounded-full bg-amber-400/20 px-2.5 py-1 text-xs font-bold text-amber-200">
-                    CHOÁNG (x1.5 DMG)
+                    CỘNG HƯỞNG (x1,5)
                   </span>
                 )}
               </div>
@@ -508,7 +516,7 @@ export function BossBattleArena() {
 
             <div className="mt-3 space-y-2.5">
               <StatBar
-                label={isEndless ? `HP Wave ${battle.waveNumber}` : 'HP Boss'}
+                label={isEndless ? `Khối lượng Chặng ${battle.waveNumber}` : 'Khối lượng Bài đánh giá còn lại'}
                 value={battle.bossHp}
                 max={battle.bossMaxHp}
                 colorClass={
@@ -518,10 +526,10 @@ export function BossBattleArena() {
                 }
               />
               <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>ATK đối thủ: {battle.bossAtk}</span>
+                <span>Mức trừ độ bền khi sai: -{battle.bossAtk}</span>
                 {isEndless ? (
                   <span className="font-bold text-cyan-300">
-                    Đã vượt: {battle.wavesCleared} Wave • +35 XP / Wave
+                    Đã vượt: {battle.wavesCleared} chặng • +35 KN / chặng
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-amber-300">
@@ -547,12 +555,12 @@ export function BossBattleArena() {
               <button
                 type="button"
                 onClick={() =>
-                  openAura(`Battle (Active) • ${bossDisplayName}`, currentQuestion.hint)
+                  openAura(`Bài đánh giá đang diễn ra • ${bossDisplayName}`, currentQuestion.hint)
                 }
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
               >
                 <Bot className="h-4 w-4" />
-                Hỏi AURA (Không lộ đáp án)
+                Hỏi Trợ lý AI (Chỉ gợi ý)
               </button>
             </div>
 
@@ -600,7 +608,7 @@ export function BossBattleArena() {
           <div className="space-y-4">
             <div className="arcane-panel rounded-3xl p-5">
               <h3 className="font-display text-sm font-bold uppercase tracking-wider text-slate-300">
-                1. Chọn Kỹ năng (Tactical Triad)
+                1. Chọn Phương án Giải bài
               </h3>
               <div className="mt-3 space-y-2">
                 {([BattleAction.STRIKE, BattleAction.OVERDRIVE, BattleAction.GUARD_SCAN] as const).map(
@@ -625,7 +633,7 @@ export function BossBattleArena() {
                           <div className="text-[11px] text-slate-400">{cfg.subtitle}</div>
                         </div>
                         <span className="font-mono-num rounded-lg bg-white/10 px-2 py-0.5 text-xs font-bold text-cyan-300">
-                          {cfg.focusCost}F
+                          {cfg.focusCost} TT
                         </span>
                       </button>
                     );
@@ -640,7 +648,7 @@ export function BossBattleArena() {
                 className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 <Swords className="h-4 w-4" />
-                Tung đòn {ACTION_CONFIG[selectedAction].label}
+                Xác nhận đáp án ({ACTION_CONFIG[selectedAction].label})
               </button>
 
               {isEndless && (
@@ -649,14 +657,14 @@ export function BossBattleArena() {
                   className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/5 py-2 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  Rút lui & Lưu kỷ lục ({battle.wavesCleared} Wave)
+                  Kết thúc & Lưu kỷ lục ({battle.wavesCleared} chặng)
                 </Link>
               )}
 
               {/* Consumables */}
               <div className="mt-4 border-t border-white/10 pt-4">
                 <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Vật phẩm nhanh (Không mất lượt)
+                  Học cụ Hỗ trợ (Không mất lượt)
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <button
@@ -666,7 +674,7 @@ export function BossBattleArena() {
                     className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2 text-center text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/20 disabled:opacity-35"
                   >
                     <Heart className="mx-auto mb-1 h-4 w-4" />
-                    Potion ({potionQty})
+                    Hồi phục ({potionQty})
                   </button>
                   <button
                     type="button"
@@ -675,7 +683,7 @@ export function BossBattleArena() {
                     className="rounded-xl border border-sky-400/30 bg-sky-500/10 p-2 text-center text-[11px] font-bold text-sky-200 hover:bg-sky-500/20 disabled:opacity-35"
                   >
                     <Shield className="mx-auto mb-1 h-4 w-4" />
-                    Aegis ({aegisQty})
+                    Bảo toàn ({aegisQty})
                   </button>
                   <button
                     type="button"
@@ -684,7 +692,7 @@ export function BossBattleArena() {
                     className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-2 text-center text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20 disabled:opacity-35"
                   >
                     <Zap className="mx-auto mb-1 h-4 w-4" />
-                    Oracle ({oracleQty})
+                    Gợi ý AI ({oracleQty})
                   </button>
                 </div>
               </div>
@@ -693,7 +701,7 @@ export function BossBattleArena() {
             {/* Combat Log */}
             <div className="arcane-panel rounded-3xl p-4">
               <div className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
-                Nhật ký chiến đấu
+                Nhật ký Quá trình Làm bài
               </div>
               <ul className="space-y-1.5 text-xs text-slate-300">
                 {battle.logs.map((line, i) => (
@@ -714,16 +722,16 @@ export function BossBattleArena() {
                 <Trophy className="h-8 w-8" />
               </div>
               <h2 className="mt-4 font-display text-3xl font-extrabold text-white">
-                CHIẾN THẮNG • {encounter.seasonLabel}!
+                HOÀN THÀNH • {encounter.seasonLabel}!
               </h2>
               <p className="mt-2 text-sm text-slate-300">
-                Bạn đã hạ gục <strong className="text-white">{encounter.name}</strong>
+                Bạn đã hoàn thành <strong className="text-white">{encounter.name}</strong>
                 {battle.victoryRewards && (
                   <>
                     {' '}
-                    và nhận{' '}
-                    <strong className="text-violet-300">+{battle.victoryRewards.xp} XP</strong> •{' '}
-                    <strong className="text-amber-300">+{battle.victoryRewards.gold} Gold</strong>.
+                    và được ghi nhận{' '}
+                    <strong className="text-violet-300">+{battle.victoryRewards.xp} điểm KN</strong> •{' '}
+                    <strong className="text-amber-300">+{battle.victoryRewards.gold} điểm tích lũy</strong>.
                   </>
                 )}
               </p>
@@ -758,7 +766,7 @@ export function BossBattleArena() {
                   className="inline-flex items-center gap-2 rounded-2xl bg-amber-400 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-amber-300"
                 >
                   <Sparkles className="h-4 w-4" />
-                  Chọn Boss mùa tiếp theo
+                  Chọn Kỳ Đánh giá tiếp theo
                 </Link>
                 <button
                   type="button"
@@ -766,7 +774,7 @@ export function BossBattleArena() {
                   className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  Đánh lại (Replay 30%)
+                  Luyện lại (30% điểm thưởng)
                 </button>
               </div>
             </>
@@ -774,11 +782,11 @@ export function BossBattleArena() {
             <>
               <h2 className="font-display text-2xl font-extrabold text-rose-300">
                 {isEndless
-                  ? `Kết thúc Endless ở Wave ${battle.waveNumber} (Đã vượt ${battle.wavesCleared} Wave)`
-                  : 'Weakness Report — Chưa hạ được Boss (Không mất XP/Gold)'}
+                  ? `Kết thúc Ôn tập Liên tục ở Chặng ${battle.waveNumber} (Đã hoàn thành ${battle.wavesCleared} chặng)`
+                  : 'Báo cáo Lỗ hổng Kiến thức (Không bị trừ điểm tích lũy)'}
               </h2>
               <p className="mt-2 text-sm text-slate-300">
-                Các mảng kiến thức cần củng cố trước khi tái đấu:
+                Các chuyên đề bạn cần ôn tập lại trước khi thử lại bài đánh giá:
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {battle.weakTopics.map((tag) => (
@@ -795,14 +803,14 @@ export function BossBattleArena() {
                   type="button"
                   onClick={() =>
                     openAura(
-                      'Weakness Report • Phân tích sau trận',
-                      `Hãy ôn lại các chủ đề vừa sai: ${battle.weakTopics.join(', ')}`,
+                      'Báo cáo Lỗ hổng Kiến thức • Phân tích sau bài làm',
+                      `Hãy ôn tập lại các chuyên đề vừa trả lời chưa đúng: ${battle.weakTopics.join(', ')}`,
                     )
                   }
                   className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-cyan-300"
                 >
                   <Bot className="h-4 w-4" />
-                  Hỏi AURA phân tích lỗi sai
+                  Hỏi Trợ lý AI phân tích lỗi sai
                 </button>
                 <button
                   type="button"
@@ -810,7 +818,7 @@ export function BossBattleArena() {
                   className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-bold text-white hover:bg-white/10"
                 >
                   <RotateCcw className="h-4 w-4" />
-                  Tái đấu ngay
+                  Làm lại ngay
                 </button>
               </div>
             </>

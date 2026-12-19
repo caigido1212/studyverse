@@ -38,11 +38,11 @@ export function LessonCodexView() {
           </div>
           <button
             type="button"
-            onClick={() => openAura(`Lesson Codex • ${SAMPLE_LESSON.title}`, cp.hint)}
+            onClick={() => openAura(`Tài liệu Bài giảng • ${SAMPLE_LESSON.title}`, cp.hint)}
             className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
           >
             <Bot className="h-4 w-4" />
-            Hỏi AURA về bài này
+            Hỏi Trợ lý AI về bài này
           </button>
         </div>
 
@@ -77,13 +77,13 @@ export function LessonCodexView() {
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-amber-300" />
             <h2 className="font-display text-lg font-bold text-white">
-              Micro-Checkpoint để Hoàn thành Bài học
+              Câu hỏi Củng cố Kiến thức
             </h2>
           </div>
           {lessonCompleted && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Đã nhận +50 XP & +25 Gold
+              Đã ghi nhận +50 điểm KN & +25 điểm tích lũy
             </span>
           )}
         </div>
@@ -128,7 +128,7 @@ export function LessonCodexView() {
             disabled={!selectedOpt}
             className="rounded-2xl bg-violet-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Chốt đáp án Checkpoint
+            Chốt đáp án Củng cố
           </button>
 
           {lessonCompleted && (
@@ -137,7 +137,7 @@ export function LessonCodexView() {
               className="inline-flex items-center gap-2 rounded-2xl border border-rose-400/40 bg-rose-500/15 px-4 py-2.5 text-sm font-bold text-rose-200 hover:bg-rose-500/25"
             >
               <Swords className="h-4 w-4" />
-              Sẵn sàng khiêu chiến Boss →
+              Chuyển sang Bài Đánh giá Định kỳ →
             </Link>
           )}
         </div>
@@ -157,7 +157,7 @@ export function LessonCodexView() {
             )}
             <div>
               <div className="font-bold">
-                {isCorrect ? 'Chính xác! Lõi Tri Thức đã được đồng bộ.' : 'Chưa chính xác — hãy thử lại!'}
+                {isCorrect ? 'Chính xác! Bạn đã hoàn thành nội dung bài giảng này.' : 'Chưa chính xác — hãy xem gợi ý và thử lại.'}
               </div>
               <p className="mt-1 text-xs leading-relaxed opacity-90">
                 {isCorrect ? cp.explanation : cp.hint}

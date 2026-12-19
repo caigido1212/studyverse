@@ -82,10 +82,10 @@ export function AetheriaWorldMap() {
             <Layers className="h-5 w-5 text-cyan-300" />
             <div>
               <h1 className="font-display text-lg font-extrabold text-white sm:text-xl">
-                Đa Chiều Không Gian Aetheria (Lớp 6 → Lớp 12)
+                Bản đồ Kiến thức Đa Khối (Lớp 6 → Lớp 12)
               </h1>
               <p className="text-xs text-slate-400">
-                Chiều Lớp 10–12 đã mở khóa môn Toán (4 SS Boss + Elite + Endless). Lớp 6–9 & các môn khác đang ở trạng thái Coming Soon.
+                Khối 10–12 đã mở phân khu Toán học (4 kỳ đánh giá + Chuyên đề nâng cao + Ôn tập liên tục). Khối 6–9 và các môn khác đang chuẩn bị ra mắt.
               </p>
             </div>
           </div>
@@ -130,7 +130,7 @@ export function AetheriaWorldMap() {
                     unlocked ? 'text-cyan-300' : 'text-slate-500'
                   }`}
                 >
-                  {unlocked ? 'Toán đã mở' : 'Coming Soon'}
+                  {unlocked ? 'Đang mở Toán' : 'Sắp ra mắt'}
                 </div>
               </button>
             );
@@ -147,7 +147,7 @@ export function AetheriaWorldMap() {
                 {activeDimension.code} • {activeDimension.name}
               </span>
               <h2 className="font-display text-lg font-extrabold text-white">
-                Bản đồ các Vùng Môn học — Lớp {activeDimension.grade}
+                Sơ đồ các Phân khu Môn học — Lớp {activeDimension.grade}
               </h2>
             </div>
             <span
@@ -157,7 +157,7 @@ export function AetheriaWorldMap() {
                   : 'border border-white/15 bg-slate-800/80 text-slate-400'
               }`}
             >
-              {isDimensionUnlocked ? 'Chiều đã mở khóa' : 'Coming Soon (Lớp 6–9)'}
+              {isDimensionUnlocked ? 'Đã mở học liệu' : 'Sắp ra mắt (Lớp 6–9)'}
             </span>
           </div>
 
@@ -250,7 +250,7 @@ export function AetheriaWorldMap() {
                         unlocked ? 'text-emerald-300' : 'text-slate-500'
                       }`}
                     >
-                      {unlocked ? realm.realmName : 'Coming Soon'}
+                      {unlocked ? 'Đã mở' : 'Sắp ra mắt'}
                     </span>
                   </div>
                 </button>
@@ -279,7 +279,7 @@ export function AetheriaWorldMap() {
                     : 'bg-slate-800 text-slate-400'
                 }`}
               >
-                {isMathUnlocked ? 'ĐANG MỞ KHÓA' : 'COMING SOON'}
+                {isMathUnlocked ? 'ĐANG MỞ' : 'SẮP RA MẮT'}
               </span>
             </div>
 
@@ -294,30 +294,30 @@ export function AetheriaWorldMap() {
             {isMathUnlocked ? (
               <div className="mt-5 space-y-3 rounded-2xl border border-white/10 bg-slate-950/60 p-4">
                 <StatBar
-                  label={`Mastery Toán ${hsGrade}`}
+                  label={`Mức độ Nắm vững Toán ${hsGrade}`}
                   value={mathMastery}
                   max={100}
                   colorClass="bg-gradient-to-r from-cyan-400 to-emerald-400"
                 />
                 <div className="flex items-center justify-between text-xs text-slate-300">
-                  <span>Elite & 4 SS Boss đã hạ</span>
+                  <span>Kỳ đánh giá & Chuyên đề đã hoàn thành</span>
                   <span className="font-mono-num font-bold text-white">
                     {clearedCountInGrade} / {encounters.length}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-slate-300">
-                  <span>Kỷ lục Endless (Toàn hệ thống)</span>
+                  <span>Kỷ lục Ôn tập Liên tục</span>
                   <span className="font-mono-num font-bold text-violet-300">
-                    Wave {bestEndlessWave}
+                    Chặng {bestEndlessWave}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="mt-5 rounded-2xl border border-white/10 bg-slate-950/70 p-4 text-xs leading-relaxed text-slate-400">
-                Hiện tại STUDYVERSE đang tập trung phát triển chiều sâu cho{' '}
-                <strong className="text-cyan-300">Toán học Lớp 10, 11, 12</strong> (4 mùa Boss +
-                Elite + Endless + Huy hiệu). Chiều Lớp 6–9 và các môn Lý, Hóa, Văn, Anh, Sử đã dựng
-                sẵn khung để mở khóa dần ở các đợt cập nhật tới.
+                Hiện tại STUDYVERSE đang tập trung hoàn thiện chiều sâu học liệu cho{' '}
+                <strong className="text-cyan-300">Toán học Lớp 10, 11, 12</strong> (4 kỳ đánh giá
+                định kỳ, thử thách nâng cao, ôn tập liên tục và huy hiệu). Khối 6–9 và các môn Lý,
+                Hóa, Văn, Anh, Sử đã dựng sẵn cấu trúc để mở dần ở các giai đoạn tiếp theo.
               </div>
             )}
           </div>
@@ -330,14 +330,14 @@ export function AetheriaWorldMap() {
                   className="flex w-full items-center justify-center gap-2 rounded-2xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-500"
                 >
                   <BookOpen className="h-4 w-4" />
-                  Vào Lesson Codex Toán {hsGrade}
+                  Mở Tài liệu Bài giảng Toán {hsGrade}
                 </Link>
                 <Link
                   href={`/battle?grade=${hsGrade}&mode=endless`}
                   className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/45 bg-cyan-500/15 px-4 py-3 text-sm font-bold text-cyan-200 transition hover:bg-cyan-500/25"
                 >
                   <InfinityIcon className="h-4 w-4" />
-                  Chơi Endless Toán {hsGrade} (Ôn vĩnh viễn)
+                  Chế độ Ôn tập Liên tục Toán {hsGrade}
                 </Link>
               </>
             ) : (
@@ -346,7 +346,7 @@ export function AetheriaWorldMap() {
                 onClick={() => handleSelectDimension(10)}
                 className="flex w-full items-center justify-center gap-2 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20"
               >
-                Chuyển nhanh sang Chiều Toán 10–12 đang mở →
+                Chuyển nhanh sang Phân khu Toán 10–12 đang mở →
               </button>
             )}
           </div>
@@ -359,13 +359,13 @@ export function AetheriaWorldMap() {
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
-                Chiến dịch Mùa Thi • Toán Lớp {hsGrade}
+                Lộ trình Kiểm tra Định kỳ • Toán Lớp {hsGrade}
               </span>
               <h2 className="mt-0.5 font-display text-xl font-extrabold text-white">
-                Elite & 4 Season Bosses (Giữa Kì 1 → Cuối Kì 2) + Endless Mode
+                Chuyên đề Nâng cao, 4 Kỳ Đánh giá (Giữa kỳ I → Cuối kỳ II) & Ôn tập Liên tục
               </h2>
               <p className="mt-1 text-xs text-slate-400">
-                Đánh bại Elite hoặc từng Season Boss để nhận ngay Huy hiệu tương ứng vào tủ trưng bày.
+                Hoàn thành từng bài kiểm tra Chuyên đề hoặc Kỳ đánh giá để nhận Huy hiệu thành tích tương ứng.
               </p>
             </div>
             <Link
@@ -373,7 +373,7 @@ export function AetheriaWorldMap() {
               className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-4 py-2.5 text-xs font-extrabold text-white shadow-lg transition hover:brightness-110"
             >
               <InfinityIcon className="h-4 w-4" />
-              Endless Arena • Toán {hsGrade}
+              Ôn tập Liên tục • Toán {hsGrade}
               {hasEndlessBadge && <Award className="h-3.5 w-3.5 text-amber-200" />}
             </Link>
           </div>
@@ -416,15 +416,15 @@ export function AetheriaWorldMap() {
 
                     <div className="mt-3 space-y-1 text-[11px] text-slate-300">
                       <div className="flex justify-between">
-                        <span>HP / ATK</span>
+                        <span>Độ khó / Mức độ</span>
                         <span className="font-mono-num font-bold text-white">
-                          {enc.maxHp} / {enc.baseAtk}
+                          {enc.maxHp} • {enc.baseAtk}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span>Thưởng</span>
+                        <span>Điểm thưởng</span>
                         <span className="font-mono-num font-bold text-amber-300">
-                          +{enc.rewardXp}XP • +{enc.rewardGold}G
+                          +{enc.rewardXp} KN • +{enc.rewardGold} đ
                         </span>
                       </div>
                     </div>
@@ -449,7 +449,7 @@ export function AetheriaWorldMap() {
                     }`}
                   >
                     <Swords className="h-3.5 w-3.5" />
-                    {cleared ? 'Tái đấu (Replay)' : 'Khiêu chiến'}
+                    {cleared ? 'Làm lại bài ôn' : 'Bắt đầu Đánh giá'}
                   </Link>
                 </div>
               );
@@ -465,16 +465,16 @@ export function AetheriaWorldMap() {
             <Zap className="h-5 w-5 text-amber-300" />
             <div>
               <h2 className="font-display text-lg font-bold text-white">
-                Nhiệm vụ Kết hợp Đa Vùng (Tăng tốc lên Level — Có thể Skip)
+                Nhiệm vụ Liên chuyên đề (Tăng tiến nhanh — Có thể bỏ qua)
               </h2>
               <p className="text-xs text-slate-400">
-                Kết hợp hoạt động giữa nhiều vùng để nhận XP lớn. Nếu không muốn làm, bấm{' '}
-                <strong className="text-slate-200">Skip</strong> bất cứ lúc nào (không phạt).
+                Kết hợp hoạt động học tập từ nhiều chuyên đề để nhận điểm kinh nghiệm cao hơn. Có thể bấm{' '}
+                <strong className="text-slate-200">Bỏ qua</strong> nếu không muốn thực hiện (không ảnh hưởng tiến trình).
               </p>
             </div>
           </div>
           <Link href="/quests" className="text-xs font-semibold text-cyan-300 hover:underline">
-            Mở Quest Board →
+            Xem Lộ trình Nhiệm vụ →
           </Link>
         </div>
 
@@ -499,7 +499,7 @@ export function AetheriaWorldMap() {
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded-md bg-amber-400/20 px-2 py-0.5 text-[10px] font-extrabold text-amber-200">
-                        COMBO XP x2
+                        TĂNG TIẾN x2
                       </span>
                       {quest.linkedRealms?.map((tag) => (
                         <span
@@ -516,10 +516,10 @@ export function AetheriaWorldMap() {
 
                   <div className="shrink-0 text-right">
                     <div className="font-mono-num text-xs font-extrabold text-violet-300">
-                      +{quest.rewardXp} XP
+                      +{quest.rewardXp} KN
                     </div>
                     <div className="font-mono-num text-[11px] font-bold text-amber-300">
-                      +{quest.rewardGold}G
+                      +{quest.rewardGold} điểm
                     </div>
                   </div>
                 </div>
@@ -551,7 +551,7 @@ export function AetheriaWorldMap() {
                         className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
                       >
                         <SkipForward className="h-3.5 w-3.5" />
-                        Skip
+                        Bỏ qua
                       </button>
                     )}
                     {isSkipped && (

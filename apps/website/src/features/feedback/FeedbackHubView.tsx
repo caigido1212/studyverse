@@ -17,8 +17,8 @@ import { useGameStore } from '@/stores/gameStore';
 const CATEGORY_LABELS: Record<FeedbackCategory, string> = {
   FEATURE: 'Đề xuất tính năng',
   BUG: 'Báo lỗi kỹ thuật',
-  CONTENT: 'Góp ý bài học / Boss',
-  UI_UX: 'Giao diện & Trải nghiệm',
+  CONTENT: 'Góp ý bài giảng & câu hỏi',
+  UI_UX: 'Giao diện & trải nghiệm',
 };
 
 const STATUS_BADGE: Record<FeedbackStatus, { label: string; style: string }> = {
@@ -84,13 +84,13 @@ export function FeedbackHubView() {
         <form onSubmit={handleSubmit} className="arcane-panel arcane-glow h-fit rounded-3xl p-6">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-violet-400/35 bg-violet-500/15 px-3 py-1 text-xs font-bold text-violet-200">
             <MessageSquareHeart className="h-3.5 w-3.5" />
-            Trung tâm Feedback STUDYVERSE
+            Trung tâm Góp ý & Phản hồi
           </div>
           <h1 className="mt-3 font-display text-2xl font-extrabold text-white">
             Gửi Góp ý & Báo lỗi
           </h1>
           <p className="mt-1 text-xs text-slate-400">
-            Mọi ý kiến của bạn giúp đội ngũ cải thiện World Map, câu hỏi Toán và trải nghiệm Boss Battle tốt hơn.
+            Mọi ý kiến đóng góp giúp đội ngũ hoàn thiện Bản đồ Kiến thức, ngân hàng câu hỏi Toán và trải nghiệm ôn tập ngày càng tốt hơn.
           </p>
 
           <div className="mt-5 space-y-4">
@@ -168,7 +168,7 @@ export function FeedbackHubView() {
             {sentNotice && (
               <div className="flex items-center gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-200">
                 <CheckCircle2 className="h-4 w-4" />
-                Cảm ơn bạn! Góp ý đã được ghi nhận lên bảng Feedback.
+                Cảm ơn bạn! Góp ý đã được ghi nhận lên bảng phản hồi.
               </div>
             )}
 
@@ -177,7 +177,7 @@ export function FeedbackHubView() {
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110"
             >
               <Send className="h-4 w-4" />
-              Gửi Feedback ngay
+              Gửi Góp ý ngay
             </button>
           </div>
         </form>
@@ -186,12 +186,12 @@ export function FeedbackHubView() {
         <section className="arcane-panel rounded-3xl p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-lg font-bold text-white">
-              Danh sách Feedback ({feedbacks.length})
+              Danh sách Góp ý ({feedbacks.length})
             </h2>
             {userRole === 'ADMIN' && (
               <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/20 px-2.5 py-1 text-[11px] font-extrabold text-rose-200">
                 <ShieldAlert className="h-3.5 w-3.5" />
-                Chế độ Admin: Có thể duyệt & phản hồi
+                Quyền Quản trị: Có thể duyệt & phản hồi
               </span>
             )}
           </div>
@@ -245,7 +245,7 @@ export function FeedbackHubView() {
 
                   {fb.adminReply && (
                     <div className="mt-3 rounded-xl border border-cyan-400/25 bg-cyan-950/30 p-3 text-xs text-cyan-100">
-                      <span className="font-extrabold text-cyan-300">Phản hồi từ Admin: </span>
+                      <span className="font-extrabold text-cyan-300">Phản hồi từ Quản trị viên: </span>
                       {fb.adminReply}
                     </div>
                   )}
@@ -280,7 +280,7 @@ export function FeedbackHubView() {
                           onChange={(e) =>
                             setReplyDrafts((prev) => ({ ...prev, [fb.id]: e.target.value }))
                           }
-                          placeholder="Nhập phản hồi chính thức của Admin..."
+                          placeholder="Nhập phản hồi chính thức từ Quản trị viên..."
                           className="flex-1 rounded-xl border border-white/15 bg-slate-950 px-3 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
                         />
                         <button

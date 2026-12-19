@@ -27,9 +27,9 @@ export function AuraDrawer() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-base font-bold text-white">AURA • AI Tutor</h2>
+                <h2 className="font-display text-base font-bold text-white">Trợ lý Học tập AI</h2>
                 <span className="rounded-full bg-cyan-400/15 px-2 py-0.5 text-[10px] font-semibold text-cyan-300">
-                  Socratic Mode
+                  Phương pháp Gợi mở
                 </span>
               </div>
               <p className="text-xs text-slate-400">{auraContextLabel}</p>
@@ -47,7 +47,7 @@ export function AuraDrawer() {
 
         <div className="flex items-center gap-2 border-b border-white/5 bg-cyan-950/30 px-5 py-2 text-xs text-cyan-200/90">
           <ShieldCheck className="h-4 w-4 shrink-0 text-cyan-400" />
-          <span>Anti-Spoiler Guard: Không tiết lộ đáp án trực tiếp khi đang trong trận đấu.</span>
+          <span>Chế độ Bảo mật Đáp án: Hướng dẫn từng bước, không cung cấp trực tiếp đáp án khi đang làm bài đánh giá.</span>
         </div>
 
         <div className="flex-1 space-y-3 overflow-y-auto p-5">
@@ -71,7 +71,7 @@ export function AuraDrawer() {
 
         <div className="border-t border-white/10 p-4">
           <div className="mb-2.5 flex flex-wrap gap-1.5">
-            {['Gợi ý hướng giải bài này', 'Cho tôi đáp án luôn đi'].map((quick) => (
+            {['Gợi ý phương pháp giải bài này', 'Cho tôi đáp án luôn đi'].map((quick) => (
               <button
                 key={quick}
                 type="button"
@@ -87,7 +87,7 @@ export function AuraDrawer() {
             <input
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Hỏi AURA về lý thuyết hoặc bước giải..."
+              placeholder="Đặt câu hỏi về lý thuyết, công thức hoặc bước giải..."
               className="flex-1 rounded-xl border border-white/15 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
             />
             <button

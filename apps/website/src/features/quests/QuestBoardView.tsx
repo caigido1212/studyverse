@@ -18,9 +18,9 @@ export function QuestBoardView() {
   const { quests, claimQuest, skipQuest, restoreQuest } = useGameStore();
 
   const labelForType = (type: QuestType) => {
-    if (type === QuestType.CROSS_REALM_COMBO) return 'Kết hợp Đa Vùng • Lên LV nhanh';
-    if (type === QuestType.DAILY) return 'Daily Quest';
-    return 'Main Story';
+    if (type === QuestType.CROSS_REALM_COMBO) return 'Kết hợp Liên chuyên đề • Tăng cấp nhanh';
+    if (type === QuestType.DAILY) return 'Nhiệm vụ Hàng ngày';
+    return 'Nhiệm vụ Trọng tâm';
   };
 
   return (
@@ -30,21 +30,21 @@ export function QuestBoardView() {
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-300">
               <ScrollText className="h-4 w-4" />
-              Data-Driven Quest Board
+              Hệ thống Nhiệm vụ Học tập
             </div>
             <h1 className="mt-1 font-display text-2xl font-extrabold text-white">
-              Bảng Nhiệm vụ Aetheria
+              Lộ trình Nhiệm vụ
             </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Hoàn thành Nhiệm vụ Kết hợp Đa Vùng để tăng tốc lên Level, hoặc bấm{' '}
-              <strong className="text-slate-200">Skip</strong> nếu bạn chỉ muốn đi tuyến chính.
+              Hoàn thành Nhiệm vụ Liên chuyên đề để tăng cấp nhanh, hoặc bấm{' '}
+              <strong className="text-slate-200">Bỏ qua</strong> nếu chỉ muốn tập trung vào lộ trình chính.
             </p>
           </div>
           <Link
             href="/dashboard"
             className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-slate-200 hover:bg-white/10"
           >
-            ← Về Dashboard
+            ← Về Tổng quan
           </Link>
         </div>
 
@@ -97,7 +97,7 @@ export function QuestBoardView() {
 
                     <div className="mt-3 max-w-xs">
                       <StatBar
-                        label={isSkipped ? 'Đã bỏ qua (Skipped)' : 'Tiến độ'}
+                        label={isSkipped ? 'Đã bỏ qua' : 'Tiến độ'}
                         value={quest.currentCount}
                         max={quest.targetCount}
                         colorClass={
@@ -112,10 +112,10 @@ export function QuestBoardView() {
                   <div className="flex flex-col items-end justify-between gap-3">
                     <div className="flex items-center gap-3 text-xs font-bold">
                       <span className="inline-flex items-center gap-1 text-violet-300">
-                        <Sparkles className="h-3.5 w-3.5" />+{quest.rewardXp} XP
+                        <Sparkles className="h-3.5 w-3.5" />+{quest.rewardXp} điểm KN
                       </span>
                       <span className="inline-flex items-center gap-1 text-amber-300">
-                        <Coins className="h-3.5 w-3.5" />+{quest.rewardGold} Gold
+                        <Coins className="h-3.5 w-3.5" />+{quest.rewardGold} điểm tích lũy
                       </span>
                     </div>
 
@@ -151,7 +151,7 @@ export function QuestBoardView() {
                               className="inline-flex items-center gap-1 rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-white/10 hover:text-white"
                             >
                               <SkipForward className="h-3.5 w-3.5" />
-                              Skip
+                              Bỏ qua
                             </button>
                           )}
                           <span className="rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-slate-300">

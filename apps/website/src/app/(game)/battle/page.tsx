@@ -6,7 +6,7 @@ export default function BattlePage() {
     <Suspense
       fallback={
         <div className="arcane-panel rounded-3xl p-8 text-center text-sm text-slate-300">
-          Đang chuẩn bị Sân đấu Boss...
+          Đang tải Phòng Đánh giá Kiến thức...
         </div>
       }
     >

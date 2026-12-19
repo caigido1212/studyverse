@@ -21,9 +21,9 @@ const monoFont = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'STUDYVERSE — Learn, Play, Explore, Evolve',
+  title: 'STUDYVERSE — Nền tảng Học tập Tương tác THPT',
   description:
-    'Nền tảng Web RPG học tập cho học sinh THPT Việt Nam. Khám phá thế giới Aetheria, làm chủ kiến thức và chinh phục Boss.',
+    'Hệ sinh thái học tập tương tác cho học sinh phổ thông Việt Nam: Bản đồ kiến thức, Đánh giá định kỳ 4 học phần, Ôn tập liên tục và Trợ lý học tập AI.',
 };
 
 export default function RootLayout({

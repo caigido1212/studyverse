@@ -54,7 +54,7 @@ export function GameAuthGuard({ children }: { children: React.ReactNode }) {
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-600/25 text-violet-300 ring-1 ring-violet-400/40">
           <Sparkles className="h-6 w-6 animate-pulse" />
         </div>
-        <p className="text-sm font-medium">Đang khôi phục phiên đăng nhập Nexus Citadel...</p>
+        <p className="text-sm font-medium">Đang tải dữ liệu học tập STUDYVERSE...</p>
       </div>
     );
   }

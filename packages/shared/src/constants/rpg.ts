@@ -17,8 +17,8 @@ export const ACTION_CONFIG: Record<
   }
 > = {
   [BattleAction.STRIKE]: {
-    label: 'Strike',
-    subtitle: 'Đòn cơ bản (+1 Focus)',
+    label: 'Giải chuẩn',
+    subtitle: 'Phương án cơ bản (+1 Điểm tập trung)',
     focusCost: 0,
     focusGainOnHit: 1,
     skillMultiplier: 1.0,
@@ -26,8 +26,8 @@ export const ACTION_CONFIG: Record<
     piercesShield: false,
   },
   [BattleAction.OVERDRIVE]: {
-    label: 'Overdrive',
-    subtitle: 'Tất sát x1.8 • Phá Khiên (2 Focus)',
+    label: 'Giải nâng cao',
+    subtitle: 'Hiệu quả x1.8 • Vượt chướng ngại (2 Tập trung)',
     focusCost: 2,
     focusGainOnHit: 0,
     skillMultiplier: 1.8,
@@ -35,8 +35,8 @@ export const ACTION_CONFIG: Record<
     piercesShield: true,
   },
   [BattleAction.GUARD_SCAN]: {
-    label: 'Guard Scan',
-    subtitle: 'Giảm 50% sát thương khi sai (1 Focus)',
+    label: 'Phân tích an toàn',
+    subtitle: 'Giảm 50% mất độ bền khi sai (1 Tập trung)',
     focusCost: 1,
     focusGainOnHit: 0,
     skillMultiplier: 0.7,

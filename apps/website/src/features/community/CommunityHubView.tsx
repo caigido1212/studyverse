@@ -30,16 +30,16 @@ const CATEGORY_META: Record<
   { label: string; colorClass: string }
 > = {
   FORMULA: { label: 'Công thức', colorClass: 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30' },
-  BOSS_TIP: { label: 'Mẹo đánh Boss', colorClass: 'bg-rose-500/15 text-rose-200 border-rose-400/30' },
-  SUMMARY: { label: 'Tóm tắt bài', colorClass: 'bg-violet-500/15 text-violet-200 border-violet-400/30' },
+  BOSS_TIP: { label: 'Kinh nghiệm ôn thi', colorClass: 'bg-rose-500/15 text-rose-200 border-rose-400/30' },
+  SUMMARY: { label: 'Tóm tắt chuyên đề', colorClass: 'bg-violet-500/15 text-violet-200 border-violet-400/30' },
   QA: { label: 'Hỏi đáp', colorClass: 'bg-amber-500/15 text-amber-200 border-amber-400/30' },
 };
 
 const PERIOD_META: Record<LeaderboardPeriod, { label: string; days: number | null; desc: string }> = {
-  WEEK: { label: 'Tuần này', days: 7, desc: 'Số huy hiệu săn được trong 7 ngày gần nhất' },
-  MONTH: { label: 'Tháng này', days: 30, desc: 'Số huy hiệu săn được trong 30 ngày gần nhất' },
-  SEASON: { label: 'Mùa thi (Học kỳ)', days: 120, desc: 'Số huy hiệu tích lũy trong học kỳ hiện tại (SS1–SS4)' },
-  ALL_TIME: { label: 'Toàn thời gian', days: null, desc: 'Tổng số huy hiệu từ trước tới nay' },
+  WEEK: { label: 'Tuần này', days: 7, desc: 'Số huy hiệu thành tích đạt được trong 7 ngày gần nhất' },
+  MONTH: { label: 'Tháng này', days: 30, desc: 'Số huy hiệu thành tích đạt được trong 30 ngày gần nhất' },
+  SEASON: { label: 'Học kỳ', days: 120, desc: 'Số huy hiệu tích lũy trong học kỳ hiện tại (4 kỳ đánh giá)' },
+  ALL_TIME: { label: 'Toàn thời gian', days: null, desc: 'Tổng số huy hiệu thành tích từ trước đến nay' },
 };
 
 function countBadgesInPeriod(
@@ -229,13 +229,13 @@ export function CommunityHubView() {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-cyan-200">
               <Users className="h-3.5 w-3.5" />
-              Hội Quán Học Giả Aetheria
+              Diễn đàn Học thuật STUDYVERSE
             </div>
             <h1 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
-              Cộng đồng Chia sẻ Kiến thức & BXH Huy hiệu
+              Cộng đồng Chia sẻ Kiến thức & Bảng xếp hạng Huy hiệu
             </h1>
             <p className="mt-1 text-xs text-slate-400 sm:text-sm">
-              Mọi học sinh đều có thể đăng công thức KaTeX, mẹo phá khiên Boss và đua top Huy hiệu theo Tuần / Tháng / Mùa thi.
+              Mọi học sinh đều có thể chia sẻ công thức chuẩn KaTeX, kinh nghiệm ôn thi và theo dõi bảng xếp hạng huy hiệu theo Tuần / Tháng / Học kỳ.
             </p>
           </div>
 
@@ -262,7 +262,7 @@ export function CommunityHubView() {
               }`}
             >
               <Trophy className="h-4 w-4" />
-              BXH Huy hiệu
+              Bảng xếp hạng Huy hiệu
             </button>
           </div>
         </div>
@@ -307,8 +307,8 @@ export function CommunityHubView() {
               >
                 <option value="ALL">Mọi chủ đề</option>
                 <option value="FORMULA">Công thức</option>
-                <option value="BOSS_TIP">Mẹo đánh Boss</option>
-                <option value="SUMMARY">Tóm tắt bài</option>
+                <option value="BOSS_TIP">Kinh nghiệm ôn thi</option>
+                <option value="SUMMARY">Tóm tắt chuyên đề</option>
                 <option value="QA">Hỏi đáp</option>
               </select>
             </div>
@@ -354,9 +354,9 @@ export function CommunityHubView() {
                     onChange={(e) => setPostCategory(e.target.value as CommunityPost['category'])}
                     className="w-full rounded-xl border border-white/15 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
                   >
-                    <option value="FORMULA">Công thức nhanh</option>
-                    <option value="BOSS_TIP">Mẹo đánh Boss / Endless</option>
-                    <option value="SUMMARY">Tóm tắt chương</option>
+                    <option value="FORMULA">Công thức tổng hợp</option>
+                    <option value="BOSS_TIP">Kinh nghiệm làm bài thi</option>
+                    <option value="SUMMARY">Tóm tắt chuyên đề</option>
                     <option value="QA">Hỏi đáp bài tập</option>
                   </select>
                 </div>
@@ -446,15 +446,15 @@ export function CommunityHubView() {
                   <article key={post.id} className="arcane-panel rounded-3xl p-5 sm:p-6">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-xs font-extrabold text-slate-950">
-                          Lv.{post.authorLevel}
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-cyan-400 text-[11px] font-extrabold text-slate-950">
+                          C.{post.authorLevel}
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="text-sm font-bold text-white">{post.authorName}</span>
                             {post.authorRole === 'ADMIN' && (
                               <span className="rounded bg-rose-500/25 px-1.5 py-0.5 text-[9px] font-extrabold text-rose-200">
-                                ADMIN
+                                QUẢN TRỊ
                               </span>
                             )}
                             <span className="inline-flex items-center gap-1 rounded-md bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
@@ -534,7 +534,7 @@ export function CommunityHubView() {
                             <div key={cmt.id} className="rounded-xl bg-white/5 p-3 text-xs">
                               <div className="flex items-center justify-between">
                                 <span className="font-bold text-cyan-200">
-                                  {cmt.authorName} (Lv.{cmt.authorLevel})
+                                  {cmt.authorName} (Cấp {cmt.authorLevel})
                                 </span>
                                 <span className="text-[10px] text-slate-500">
                                   {formatTimeAgo(cmt.createdAt)}
@@ -616,12 +616,12 @@ export function CommunityHubView() {
                       Thứ hạng hiện tại của bạn ({character.displayName})
                     </div>
                     <div className="text-xs text-cyan-200">
-                      {leaderboardRows[myRankIndex].badgeCount} Huy hiệu ({PERIOD_META[period].label}) • Lv.{character.level} • Best Endless Wave {bestEndlessWave}
+                      {leaderboardRows[myRankIndex].badgeCount} Huy hiệu ({PERIOD_META[period].label}) • Cấp {character.level} • Kỷ lục ôn liên tục: Chặng {bestEndlessWave}
                     </div>
                   </div>
                 </div>
                 <span className="text-xs text-slate-300">
-                  Hạ Elite / Boss 4 SS / Wave 3+ Endless để leo hạng!
+                  Hoàn thành bài Chuyên đề, Đánh giá 4 kỳ hoặc Chặng 3+ Ôn liên tục để nâng hạng.
                 </span>
               </div>
             )}
@@ -647,7 +647,7 @@ export function CommunityHubView() {
                       {row.displayName} {row.isCurrentUser ? '(Bạn)' : ''}
                     </div>
                     <div className="text-xs text-slate-300">
-                      Lớp {row.gradeLevel} • Lv.{row.level}
+                      Lớp {row.gradeLevel} • Cấp {row.level}
                     </div>
                     <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-slate-950/80 px-3.5 py-1.5 text-sm font-extrabold text-amber-300">
                       <Award className="h-4 w-4" />
@@ -664,10 +664,10 @@ export function CommunityHubView() {
                 <thead>
                   <tr className="border-b border-white/10 text-[11px] uppercase tracking-wider text-slate-400">
                     <th className="py-3 pl-3">Hạng</th>
-                    <th className="py-3">Học giả</th>
+                    <th className="py-3">Học sinh</th>
                     <th className="py-3">Khối</th>
-                    <th className="py-3">Level</th>
-                    <th className="py-3">Best Endless</th>
+                    <th className="py-3">Cấp độ</th>
+                    <th className="py-3">Kỷ lục Ôn liên tục</th>
                     <th className="py-3 pr-3 text-right">Huy hiệu ({PERIOD_META[period].label})</th>
                   </tr>
                 </thead>
@@ -692,15 +692,15 @@ export function CommunityHubView() {
                           )}
                           {row.isAdmin && (
                             <span className="rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] font-bold text-rose-200">
-                              ADMIN
+                              QUẢN TRỊ
                             </span>
                           )}
                         </div>
                       </td>
                       <td className="py-3 text-xs text-slate-400">Lớp {row.gradeLevel}</td>
-                      <td className="font-mono-num py-3 text-xs text-violet-300">Lv.{row.level}</td>
+                      <td className="font-mono-num py-3 text-xs text-violet-300">Cấp {row.level}</td>
                       <td className="font-mono-num py-3 text-xs text-cyan-300">
-                        Wave {row.bestEndlessWave}
+                        Chặng {row.bestEndlessWave}
                       </td>
                       <td className="font-mono-num py-3 pr-3 text-right font-extrabold text-amber-300">
                         {row.badgeCount}
