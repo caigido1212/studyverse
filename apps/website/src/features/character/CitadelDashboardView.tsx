@@ -8,6 +8,7 @@ import {
   Coins,
   Compass,
   Heart,
+  HelpCircle,
   Infinity as InfinityIcon,
   ScrollText,
   Settings2,
@@ -44,6 +45,7 @@ export function CitadelDashboardView() {
     buyItem,
     claimQuest,
     deleteStudentAccount,
+    openGuide,
   } = useGameStore();
   const nextXp = xpRequiredForLevel(character.level);
   const completedQuestsCount = quests.filter((q) => q.status === QuestStatus.CLAIMED).length;
@@ -74,6 +76,14 @@ export function CitadelDashboardView() {
                 <Settings2 className="h-3 w-3" />
                 Cập nhật Hồ sơ / Khối lớp
               </Link>
+              <button
+                type="button"
+                onClick={openGuide}
+                className="inline-flex items-center gap-1 rounded-full border border-cyan-400/35 bg-cyan-400/10 px-2.5 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-400/20"
+              >
+                <HelpCircle className="h-3 w-3" />
+                Hướng dẫn & Lộ trình
+              </button>
             </div>
 
             <h1 className="mt-3 font-display text-2xl font-extrabold text-white md:text-3xl">

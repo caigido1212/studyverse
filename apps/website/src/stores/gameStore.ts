@@ -53,6 +53,7 @@ export interface StoredAccount {
   earnedBadges?: BadgeItem[];
   clearedEncounterIds?: string[];
   bestEndlessWave?: number;
+  hasSeenGuide?: boolean;
 }
 
 const ADMIN_EMAIL = (process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'admin@studyverse.vn').toLowerCase();
@@ -282,6 +283,8 @@ interface GameStoreState {
   earnedBadges: BadgeItem[];
   clearedEncounterIds: string[];
   bestEndlessWave: number;
+  hasSeenGuide: boolean;
+  guideOpen: boolean;
   auraOpen: boolean;
   auraContextLabel: string;
   auraHintPayload: string | null;
@@ -318,6 +321,9 @@ interface GameStoreState {
   openAura: (contextLabel?: string, hintPayload?: string | null) => void;
   closeAura: () => void;
   sendAuraMessage: (text: string) => void;
+  openGuide: () => void;
+  closeGuide: () => void;
+  completeGuide: () => void;
   clearToast: () => void;
 }
 
@@ -364,6 +370,7 @@ function syncActiveAccount(
       | 'earnedBadges'
       | 'clearedEncounterIds'
       | 'bestEndlessWave'
+      | 'hasSeenGuide'
     >
   >,
 ): Record<string, StoredAccount> {
@@ -386,6 +393,7 @@ function syncActiveAccount(
       earnedBadges: overrides.earnedBadges ?? state.earnedBadges,
       clearedEncounterIds: overrides.clearedEncounterIds ?? state.clearedEncounterIds,
       bestEndlessWave: overrides.bestEndlessWave ?? state.bestEndlessWave,
+      hasSeenGuide: overrides.hasSeenGuide ?? state.hasSeenGuide,
     },
   };
 }
@@ -411,6 +419,8 @@ export const useGameStore = create<GameStoreState>()(
       earnedBadges: [],
       clearedEncounterIds: [],
       bestEndlessWave: 0,
+      hasSeenGuide: false,
+      guideOpen: false,
       auraOpen: false,
       auraContextLabel: 'Trung tâm Học tập • Hỗ trợ Gợi mở',
       auraHintPayload: null,
@@ -469,6 +479,8 @@ export const useGameStore = create<GameStoreState>()(
           earnedBadges: account.earnedBadges ?? [],
           clearedEncounterIds: account.clearedEncounterIds ?? [],
           bestEndlessWave: account.bestEndlessWave ?? 0,
+          hasSeenGuide: account.hasSeenGuide ?? account.role === 'ADMIN',
+          guideOpen: false,
         });
         return true;
       },
@@ -509,6 +521,7 @@ export const useGameStore = create<GameStoreState>()(
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
+          hasSeenGuide: false,
         };
 
         set({
@@ -530,6 +543,8 @@ export const useGameStore = create<GameStoreState>()(
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
+          hasSeenGuide: false,
+          guideOpen: false,
           auraMessages: DEFAULT_WELCOME_MESSAGES,
           lastToast: 'Đăng ký thành công! Hãy đặt tên và khởi tạo nhân vật mới của bạn.',
         });
@@ -579,6 +594,8 @@ export const useGameStore = create<GameStoreState>()(
           earnedBadges: account.earnedBadges ?? [],
           clearedEncounterIds: account.clearedEncounterIds ?? [],
           bestEndlessWave: account.bestEndlessWave ?? 0,
+          hasSeenGuide: account.hasSeenGuide ?? account.role === 'ADMIN',
+          guideOpen: account.hasCharacter && account.role !== 'ADMIN' && account.hasSeenGuide === false,
           auraMessages: DEFAULT_WELCOME_MESSAGES,
           lastToast:
             account.role === 'ADMIN'
@@ -604,10 +621,13 @@ export const useGameStore = create<GameStoreState>()(
             textbookSlug: payload.textbookSlug,
           };
 
+          const shouldShowGuide = !state.hasSeenGuide && state.userRole !== 'ADMIN';
+
           return {
             isAuthenticated: true,
             hasCharacter: true,
             character: updatedChar,
+            guideOpen: shouldShowGuide,
             accounts: syncActiveAccount(state, {
               hasCharacter: true,
               character: updatedChar,
@@ -630,6 +650,8 @@ export const useGameStore = create<GameStoreState>()(
           earnedBadges: [],
           clearedEncounterIds: [],
           bestEndlessWave: 0,
+          hasSeenGuide: false,
+          guideOpen: false,
           auraOpen: false,
           lastToast: 'Bạn đã đăng xuất và xóa phiên đăng nhập.',
         }));
@@ -955,6 +977,23 @@ export const useGameStore = create<GameStoreState>()(
           };
         }),
 
+      openGuide: () => set({ guideOpen: true }),
+
+      closeGuide: () =>
+        set((state) => ({
+          guideOpen: false,
+          hasSeenGuide: true,
+          accounts: syncActiveAccount(state, { hasSeenGuide: true }),
+        })),
+
+      completeGuide: () =>
+        set((state) => ({
+          guideOpen: false,
+          hasSeenGuide: true,
+          accounts: syncActiveAccount(state, { hasSeenGuide: true }),
+          lastToast: 'Bạn đã sẵn sàng! Có thể mở lại Hướng dẫn bất kỳ lúc nào trong Menu 3 gạch (☰).',
+        })),
+
       clearToast: () => set({ lastToast: null }),
     }),
     {
@@ -976,6 +1015,7 @@ export const useGameStore = create<GameStoreState>()(
         earnedBadges: state.earnedBadges,
         clearedEncounterIds: state.clearedEncounterIds,
         bestEndlessWave: state.bestEndlessWave,
+        hasSeenGuide: state.hasSeenGuide,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

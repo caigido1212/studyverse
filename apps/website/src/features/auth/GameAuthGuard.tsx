@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Sparkles } from 'lucide-react';
 import { GameHud } from '@/components/GameHud';
+import { NewUserGuideModal } from '@/components/NewUserGuideModal';
 import { AuraDrawer } from '@/features/ai-tutor/AuraDrawer';
 import { useGameStore } from '@/stores/gameStore';
 
@@ -64,6 +65,7 @@ export function GameAuthGuard({ children }: { children: React.ReactNode }) {
       {!isOnboardingPage && <GameHud />}
       <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">{children}</main>
       {!isOnboardingPage && <AuraDrawer />}
+      {!isOnboardingPage && <NewUserGuideModal />}
     </div>
   );
 }

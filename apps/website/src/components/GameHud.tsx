@@ -9,6 +9,7 @@ import {
   Coins,
   Compass,
   Flame,
+  HelpCircle,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -43,7 +44,7 @@ export function GameHud() {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const { character, userRole, quests, openAura, logout, lastToast, clearToast } = useGameStore();
+  const { character, userRole, quests, openAura, openGuide, logout, lastToast, clearToast } = useGameStore();
   const nextXp = xpRequiredForLevel(character.level);
   const xpPct = Math.min(100, Math.round((character.currentXp / nextXp) * 100));
   const claimableCount = quests.filter((q) => q.status === QuestStatus.COMPLETED).length;
@@ -312,6 +313,17 @@ export function GameHud() {
 
             {/* Footer actions inside Drawer */}
             <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  openGuide();
+                }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-violet-400/35 bg-violet-500/15 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-violet-500/25"
+              >
+                <HelpCircle className="h-4 w-4" />
+                Hướng dẫn & Lộ trình Tự học
+              </button>
               <button
                 type="button"
                 onClick={() => {
