@@ -162,11 +162,13 @@ export function GameHud() {
             <button
               type="button"
               onClick={() => openAura()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-400/15 px-3 py-2 text-xs font-bold text-cyan-200 ring-1 ring-cyan-400/35 transition hover:bg-cyan-400/25"
+              title="Trợ lý Học tập AI — Sắp ra mắt (Coming Soon)"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/30 bg-amber-400/10 px-2.5 py-2 text-xs font-bold text-amber-200 transition hover:bg-amber-400/20"
             >
               <Bot className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {language === 'bilingual' ? 'Trợ lý AI' : 'Trợ lý AI'}
+              <span className="hidden sm:inline">Trợ lý AI</span>
+              <span className="rounded-md bg-amber-400/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-amber-200">
+                Sắp ra mắt
               </span>
             </button>
           </div>

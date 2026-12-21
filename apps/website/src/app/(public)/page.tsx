@@ -35,8 +35,9 @@ const PILLARS = [
   {
     icon: Bot,
     title: 'Trợ lý Học tập AI Gợi mở',
-    desc: 'Phân tích lỗ hổng kiến thức sau mỗi bài kiểm tra, hướng dẫn phương pháp tư duy từng bước và bảo mật đáp án khi đang thi.',
+    desc: 'Đang phát triển cho Giai đoạn 2: phân tích lỗ hổng kiến thức, gợi mở tư duy từng bước và bảo mật đáp án khi đang thi.',
     color: 'text-amber-300',
+    comingSoon: true,
   },
 ];
 
@@ -105,8 +106,15 @@ export default function LandingPage() {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="arcane-panel rounded-2xl p-5">
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10">
-                    <Icon className={`h-5 w-5 ${item.color}`} />
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 ring-1 ring-white/10">
+                      <Icon className={`h-5 w-5 ${item.color}`} />
+                    </div>
+                    {'comingSoon' in item && item.comingSoon && (
+                      <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-amber-200 ring-1 ring-amber-400/40">
+                        Sắp ra mắt
+                      </span>
+                    )}
                   </div>
                   <h3 className="font-display text-base font-bold text-white">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-slate-400">{item.desc}</p>

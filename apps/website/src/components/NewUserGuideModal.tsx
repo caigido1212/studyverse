@@ -226,10 +226,10 @@ export function NewUserGuideModal() {
               <div className="rounded-2xl border border-white/10 bg-slate-950/70 p-4">
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-300">
                   <Bot className="h-4 w-4" />
-                  Góc phải trên cùng: Điểm tích lũy & Trợ lý Học tập AI
+                  Góc phải trên cùng: Giao diện Sáng/Tối & Trợ lý AI (Sắp ra mắt)
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
-                  Điểm tích lũy dùng để đổi học cụ hỗ trợ trong Phòng Đánh giá. Nút <strong className="text-cyan-200">Trợ lý AI</strong> luôn sẵn sàng giải thích khái niệm và gợi ý tư duy từng bước (có Chế độ Bảo mật Đáp án khi đang thi để đảm bảo tự lực).
+                  Bạn có thể chuyển nhanh chế độ <strong className="text-white">Sáng / Tối</strong> ngay góc phải. Tính năng <strong className="text-amber-200">Trợ lý Học tập AI</strong> đang được hoàn thiện cho Giai đoạn 2 (Coming Soon); trong lúc này, mọi bài tập đều đã có sẵn nút <strong>Xem gợi ý</strong> và <strong>Lời giải chi tiết</strong>.
                 </p>
               </div>
             </div>

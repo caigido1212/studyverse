@@ -409,10 +409,10 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                       'Hãy đọc phần lý thuyết trọng tâm và thử nháp Ví dụ 1 trước khi xem lời giải.',
                   )
                 }
-                className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 px-4 py-2 text-xs font-bold text-amber-200 hover:bg-amber-400/20"
               >
                 <Bot className="h-4 w-4" />
-                Hỏi Trợ lý AI
+                Trợ lý AI (Sắp ra mắt)
               </button>
             </div>
 

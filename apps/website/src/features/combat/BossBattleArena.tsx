@@ -557,10 +557,10 @@ export function BossBattleArena() {
                 onClick={() =>
                   openAura(`Bài đánh giá đang diễn ra • ${bossDisplayName}`, currentQuestion.hint)
                 }
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-300 hover:text-cyan-200"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300 hover:text-amber-200"
               >
                 <Bot className="h-4 w-4" />
-                Hỏi Trợ lý AI (Chỉ gợi ý)
+                Gợi ý • Trợ lý AI (Sắp ra mắt)
               </button>
             </div>
 
@@ -692,7 +692,7 @@ export function BossBattleArena() {
                     className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-2 text-center text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20 disabled:opacity-35"
                   >
                     <Zap className="mx-auto mb-1 h-4 w-4" />
-                    Gợi ý AI ({oracleQty})
+                    Thẻ Gợi ý ({oracleQty})
                   </button>
                 </div>
               </div>
@@ -807,10 +807,10 @@ export function BossBattleArena() {
                       `Hãy ôn tập lại các chuyên đề vừa trả lời chưa đúng: ${battle.weakTopics.join(', ')}`,
                     )
                   }
-                  className="inline-flex items-center gap-2 rounded-2xl bg-cyan-400 px-5 py-3 text-sm font-extrabold text-slate-950 hover:bg-cyan-300"
+                  className="inline-flex items-center gap-2 rounded-2xl border border-amber-400/35 bg-amber-400/15 px-5 py-3 text-sm font-extrabold text-amber-200 hover:bg-amber-400/25"
                 >
                   <Bot className="h-4 w-4" />
-                  Hỏi Trợ lý AI phân tích lỗi sai
+                  Trợ lý AI (Sắp ra mắt)
                 </button>
                 <button
                   type="button"
