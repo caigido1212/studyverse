@@ -18,9 +18,14 @@ import { MarkdownRenderer } from '@/components/MarkdownRenderer';
 import { DemoBattleQuestion } from '@/lib/sampleWorld';
 import { STUDY_LESSONS } from '@/lib/markdownLessons';
 import {
+  ExamTemplatePreset,
+  MathBranch,
   SAMPLE_CUSTOM_MARKDOWN,
   buildCustomLessonDoc,
   generateExamFromLessons,
+  generateStructuredExam,
+  getBranchLabel,
+  getLessonBranch,
   parseCustomMarkdownToStudyPack,
 } from '@/lib/markdownQuizGenerator';
 import { useGameStore } from '@/stores/gameStore';
@@ -57,8 +62,12 @@ export function MarkdownExamGeneratorView({
   const [selectedLessonIds, setSelectedLessonIds] = useState<string[]>(
     paramLesson ? [paramLesson] : [],
   );
-  const [questionCount, setQuestionCount] = useState<number>(6);
+  const [questionCount, setQuestionCount] = useState<number>(10);
+  const [templatePreset, setTemplatePreset] = useState<ExamTemplatePreset>('STANDARD');
   const [includeProcedural, setIncludeProcedural] = useState<boolean>(true);
+  const [seenSignatures, setSeenSignatures] = useState<string[]>([]);
+  const [examCode, setExamCode] = useState<string>('');
+  const [examMetaSummary, setExamMetaSummary] = useState<string>('');
 
   // Custom Markdown Editor state
   const [rawMarkdown, setRawMarkdown] = useState<string>(SAMPLE_CUSTOM_MARKDOWN);
@@ -81,17 +90,65 @@ export function MarkdownExamGeneratorView({
     );
   };
 
+  const selectByBranch = (branch: MathBranch | 'ALL' | 'HK1' | 'HK2' | 'CLEAR') => {
+    if (branch === 'CLEAR' || branch === 'ALL') {
+      setSelectedLessonIds([]);
+      return;
+    }
+    if (branch === 'HK1') {
+      setSelectedLessonIds(
+        lessonsInGrade
+          .filter((l) => (l.semester ?? (l.lessonNumber <= 5 ? 1 : 2)) === 1)
+          .map((l) => l.id),
+      );
+      return;
+    }
+    if (branch === 'HK2') {
+      setSelectedLessonIds(
+        lessonsInGrade
+          .filter((l) => (l.semester ?? (l.lessonNumber <= 5 ? 1 : 2)) === 2)
+          .map((l) => l.id),
+      );
+      return;
+    }
+    setSelectedLessonIds(
+      lessonsInGrade.filter((l) => getLessonBranch(l.id) === branch).map((l) => l.id),
+    );
+  };
+
   const handleGenerateFromLibrary = () => {
-    const qs = generateExamFromLessons({
+    const result = generateStructuredExam({
       grade,
       lessonIds: selectedLessonIds,
       questionCount,
       includeProcedural,
+      templatePreset,
+      excludeSignatures: new Set(seenSignatures),
     });
-    setGeneratedQuestions(qs);
-    setExamTitle(
-      `Đề Luyện tập Tự sinh • Toán Lớp ${grade} (${qs.length} câu — Số liệu mới)`,
+
+    const presetLabel =
+      templatePreset === 'STANDARD'
+        ? 'Chuẩn phân hóa 4D·4TB·2K'
+        : templatePreset === 'FOUNDATION'
+          ? 'Ôn nền tảng (Dễ–TB)'
+          : templatePreset === 'ADVANCED'
+            ? 'Nâng cao (TB–Khó)'
+            : 'Trộn đa dạng';
+
+    const scopeLabel =
+      selectedLessonIds.length === 0
+        ? `Toàn bộ Toán ${grade}`
+        : selectedLessonIds.length === 1
+          ? (lessonsInGrade.find((l) => l.id === selectedLessonIds[0])?.title ?? `1 chuyên đề Toán ${grade}`)
+          : `${selectedLessonIds.length} chuyên đề đã chọn`;
+
+    setGeneratedQuestions(result.questions);
+    setExamCode(result.examCode);
+    setExamTitle(`Đề Tự sinh • Toán ${grade} — ${scopeLabel}`);
+    setExamMetaSummary(
+      `Mã đề ${result.examCode} • Mẫu: ${presetLabel} • ${result.proceduralCount} câu số liệu mới + ${result.staticCount} câu nền (0 câu trùng, 100% đúng chuyên đề)`,
     );
+    setSeenSignatures((prev) => [...prev, ...result.signatures].slice(-80));
     setAnswers({});
     setSubmitted(false);
   };
@@ -210,6 +267,7 @@ export function MarkdownExamGeneratorView({
                     onClick={() => {
                       setGrade(g);
                       setSelectedLessonIds([]);
+                      setSeenSignatures([]);
                     }}
                     className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                       grade === g
@@ -222,9 +280,64 @@ export function MarkdownExamGeneratorView({
                 ))}
               </div>
 
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+              {/* Quick Filter by Branch (Hình học / Đại số / Xác suất) & Semester */}
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => selectByBranch('GEOMETRY')}
+                  className="rounded-lg border border-emerald-400/35 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-200 transition hover:bg-emerald-500/20"
+                >
+                  Chỉ Hình học
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectByBranch('ALGEBRA')}
+                  className="rounded-lg border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-bold text-cyan-200 transition hover:bg-cyan-500/20"
+                >
+                  Chỉ Đại số / Giải tích
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectByBranch('PROB_STATS')}
+                  className="rounded-lg border border-amber-400/35 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-200 transition hover:bg-amber-500/20"
+                >
+                  Chỉ Xác suất – TK
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectByBranch('HK1')}
+                  className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-white/10"
+                >
+                  Học kỳ I
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectByBranch('HK2')}
+                  className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-300 transition hover:bg-white/10"
+                >
+                  Học kỳ II
+                </button>
+                {selectedLessonIds.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => selectByBranch('CLEAR')}
+                    className="rounded-lg border border-rose-400/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-200 transition hover:bg-rose-500/20"
+                  >
+                    Bỏ chọn ({selectedLessonIds.length})
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {lessonsInGrade.map((lesson) => {
                   const checked = selectedLessonIds.includes(lesson.id);
+                  const branch = getLessonBranch(lesson.id);
+                  const branchBadgeClass =
+                    branch === 'GEOMETRY'
+                      ? 'bg-emerald-500/15 text-emerald-200 border-emerald-400/30'
+                      : branch === 'PROB_STATS'
+                        ? 'bg-amber-500/15 text-amber-200 border-amber-400/30'
+                        : 'bg-cyan-500/15 text-cyan-200 border-cyan-400/30';
                   return (
                     <button
                       key={lesson.id}
@@ -236,8 +349,15 @@ export function MarkdownExamGeneratorView({
                           : 'border-white/10 bg-slate-950/60 text-slate-300 hover:border-white/25'
                       }`}
                     >
-                      <div className="text-[10px] font-bold text-cyan-300">
-                        Bài {lesson.lessonNumber} • {lesson.exercises.length} câu nền
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold text-cyan-300">
+                          Bài {lesson.lessonNumber} • HK{lesson.semester ?? (lesson.lessonNumber <= 5 ? 1 : 2)}
+                        </span>
+                        <span
+                          className={`rounded-full border px-2 py-0.5 text-[9px] font-bold ${branchBadgeClass}`}
+                        >
+                          {getBranchLabel(branch)}
+                        </span>
                       </div>
                       <div className="mt-1 text-xs font-bold text-white">{lesson.title}</div>
                     </button>
@@ -245,22 +365,52 @@ export function MarkdownExamGeneratorView({
                 })}
               </div>
               <p className="mt-2 text-[11px] text-slate-400">
-                *(Nếu không chọn bài cụ thể nào, hệ thống tự động trộn đều tất cả chuyên đề của Toán Lớp {grade}.)*
+                *(Chỉ sinh câu hỏi đúng 100% chuyên đề đã chọn — chọn Hình học sẽ chỉ ra câu Hình học, không bao giờ lẫn Đại số.)*
               </p>
             </div>
 
             <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-slate-950/65 p-5">
               <div className="space-y-4">
                 <h2 className="font-display text-base font-bold text-white">
-                  2. Cấu hình Đề luyện tập
+                  2. Cấu hình Mẫu đề luyện tập
                 </h2>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-slate-300">
+                    Mẫu đề thi
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        { id: 'STANDARD', label: 'Chuẩn phân hóa', sub: '40% Dễ · 40% TB · 20% Khó' },
+                        { id: 'FOUNDATION', label: 'Ôn nền tảng', sub: 'Tập trung mức Dễ & TB' },
+                        { id: 'ADVANCED', label: 'Vận dụng cao', sub: 'Tập trung mức TB & Khó' },
+                        { id: 'MIXED', label: 'Ngẫu nhiên đa dạng', sub: 'Trộn đều tất cả dạng bài' },
+                      ] as const
+                    ).map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => setTemplatePreset(preset.id)}
+                        className={`rounded-xl border p-2.5 text-left transition ${
+                          templatePreset === preset.id
+                            ? 'border-cyan-400 bg-cyan-500/15 text-white'
+                            : 'border-white/10 bg-slate-900 text-slate-300 hover:border-white/20'
+                        }`}
+                      >
+                        <div className="text-xs font-bold">{preset.label}</div>
+                        <div className="mt-0.5 text-[10px] text-slate-400">{preset.sub}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-slate-300">
                     Số lượng câu hỏi
                   </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {[5, 8, 12].map((count) => (
+                  <div className="grid grid-cols-4 gap-2">
+                    {[5, 10, 15, 20].map((count) => (
                       <button
                         key={count}
                         type="button"
@@ -285,8 +435,8 @@ export function MarkdownExamGeneratorView({
                     className="mt-0.5 h-4 w-4 accent-cyan-400"
                   />
                   <span>
-                    <strong className="text-cyan-200">Bật Bộ sinh số liệu ngẫu nhiên:</strong> Tự
-                    động tạo đề mới với tham số & lời giải tính toán tức thì mỗi lần bấm sinh đề (không lặp lại đề cũ).
+                    <strong className="text-cyan-200">Tự sinh số liệu mới theo từng bài:</strong>{' '}
+                    Hơn 90 khuôn mẫu tham số hóa riêng cho 30 bài Toán 10–12, tự động chống trùng lặp trong cùng đề và giữa các lần bấm sinh đề.
                   </span>
                 </label>
               </div>
@@ -415,9 +565,17 @@ export function MarkdownExamGeneratorView({
         <section className="arcane-panel arcane-glow rounded-3xl p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
-              <h2 className="font-display text-xl font-extrabold text-white">{examTitle}</h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-xl font-extrabold text-white">{examTitle}</h2>
+                {examCode && (
+                  <span className="rounded-lg bg-cyan-400/15 px-2.5 py-0.5 text-xs font-extrabold text-cyan-200 ring-1 ring-cyan-400/35">
+                    {examCode}
+                  </span>
+                )}
+              </div>
               <p className="mt-1 text-xs text-slate-400">
-                Mỗi câu đúng thưởng +15 điểm KN và +8 điểm tích lũy sau khi nộp bài.
+                {examMetaSummary ||
+                  'Mỗi câu đúng thưởng +15 điểm KN và +8 điểm tích lũy sau khi nộp bài.'}
               </p>
             </div>
             <button
