@@ -23,7 +23,9 @@ import {
 } from 'lucide-react';
 import { MathText } from '@/components/MathText';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import { DemoBattleQuestion } from '@/lib/sampleWorld';
 import { STUDY_LESSONS, StudyLessonDoc } from '@/lib/markdownLessons';
+import { generateStructuredExam } from '@/lib/markdownQuizGenerator';
 import { GradeSyllabusDoc } from '@/lib/loadSyllabusServer';
 import { useGameStore } from '@/stores/gameStore';
 
@@ -99,6 +101,9 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
   // Exercise answers per question id
   const [pickedAnswers, setPickedAnswers] = useState<Record<string, string>>({});
   const [checkedExercises, setCheckedExercises] = useState(false);
+  const [extraPracticeSet, setExtraPracticeSet] = useState<DemoBattleQuestion[] | null>(null);
+  const [practiceSetCode, setPracticeSetCode] = useState<string>('');
+  const [seenPracticeSigs, setSeenPracticeSigs] = useState<string[]>([]);
 
   useEffect(() => {
     if (paramLessonId) {
@@ -147,7 +152,30 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
     setOpenExampleIds({});
     setOpenHintIds({});
     setDifficultyFilter('ALL');
+    setExtraPracticeSet(null);
+    setPracticeSetCode('');
+    setSeenPracticeSigs([]);
   }, [activeLesson.id]);
+
+  const activeExercises = extraPracticeSet ?? activeLesson.exercises;
+
+  const handleGenerateFreshLessonSet = () => {
+    const res = generateStructuredExam({
+      grade: activeLesson.grade,
+      lessonIds: [activeLesson.id],
+      questionCount: 10,
+      includeProcedural: true,
+      templatePreset: 'STANDARD',
+      excludeSignatures: new Set(seenPracticeSigs),
+    });
+    setExtraPracticeSet(res.questions);
+    setPracticeSetCode(res.examCode);
+    setSeenPracticeSigs((prev) => [...prev, ...res.signatures].slice(-60));
+    setPickedAnswers({});
+    setCheckedExercises(false);
+    setOpenHintIds({});
+    setDifficultyFilter('ALL');
+  };
 
   const toggleExample = (id: string) => {
     setOpenExampleIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -157,18 +185,18 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
     setOpenHintIds((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const easyQs = activeLesson.exercises.filter((q) => q.difficulty <= 1);
-  const mediumQs = activeLesson.exercises.filter((q) => q.difficulty === 2);
-  const hardQs = activeLesson.exercises.filter((q) => q.difficulty >= 3);
+  const easyQs = activeExercises.filter((q) => q.difficulty <= 1);
+  const mediumQs = activeExercises.filter((q) => q.difficulty === 2);
+  const hardQs = activeExercises.filter((q) => q.difficulty >= 3);
 
-  const visibleExercises = activeLesson.exercises.filter((q) => {
+  const visibleExercises = activeExercises.filter((q) => {
     if (difficultyFilter === 'ALL') return true;
     if (difficultyFilter === 1) return q.difficulty <= 1;
     if (difficultyFilter === 2) return q.difficulty === 2;
     return q.difficulty >= 3;
   });
 
-  const correctCount = activeLesson.exercises.filter(
+  const correctCount = activeExercises.filter(
     (q) => pickedAnswers[q.id] === q.correctOptionId,
   ).length;
   const easyCorrect = easyQs.filter((q) => pickedAnswers[q.id] === q.correctOptionId).length;
@@ -176,7 +204,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
   const hardCorrect = hardQs.filter((q) => pickedAnswers[q.id] === q.correctOptionId).length;
 
   const answeredCount = Object.keys(pickedAnswers).length;
-  const passThreshold = Math.max(1, Math.ceil(activeLesson.exercises.length * 0.7));
+  const passThreshold = Math.max(1, Math.ceil(activeExercises.length * 0.7));
 
   const handleGradeChange = (grade: 10 | 11 | 12) => {
     setSelectedGrade(grade);
@@ -565,6 +593,30 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                  {!activeLesson.isCustom && (
+                    <button
+                      type="button"
+                      onClick={handleGenerateFreshLessonSet}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-3.5 py-2 text-xs font-extrabold text-white shadow transition hover:brightness-110"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      {extraPracticeSet ? 'Sinh bộ 10 câu mới khác' : 'Sinh thêm 10 câu mới (đúng bài này)'}
+                    </button>
+                  )}
+                  {extraPracticeSet && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setExtraPracticeSet(null);
+                        setPracticeSetCode('');
+                        setPickedAnswers({});
+                        setCheckedExercises(false);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-200 hover:bg-amber-500/20"
+                    >
+                      Về 10 câu chuẩn ({practiceSetCode})
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleResetExercises}
@@ -578,7 +630,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                     className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-400/20"
                   >
                     <Wand2 className="h-3.5 w-3.5" />
-                    Tự sinh thêm đề
+                    Phòng Tự sinh Đề
                   </Link>
                 </div>
               </div>
@@ -588,7 +640,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
-                      { key: 'ALL', label: `Tất cả (${activeLesson.exercises.length})` },
+                      { key: 'ALL', label: `Tất cả (${activeExercises.length})` },
                       { key: 1, label: `Dễ (${easyQs.length})` },
                       { key: 2, label: `Trung bình (${mediumQs.length})` },
                       { key: 3, label: `Khó (${hardQs.length})` },
@@ -611,7 +663,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                 <div className="text-xs font-semibold text-slate-300">
                   Đã chọn:{' '}
                   <span className="font-mono-num font-bold text-cyan-300">
-                    {answeredCount}/{activeLesson.exercises.length}
+                    {answeredCount}/{activeExercises.length}
                   </span>{' '}
                   câu
                 </div>
@@ -627,7 +679,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                         correctCount >= passThreshold ? 'text-emerald-300' : 'text-amber-300'
                       }`}
                     >
-                      {correctCount}/{activeLesson.exercises.length}
+                      {correctCount}/{activeExercises.length}
                     </div>
                   </div>
                   <div className="rounded-xl bg-slate-950/60 p-3 text-center">
@@ -771,10 +823,10 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                 <button
                   type="button"
                   onClick={handleGradeExercises}
-                  disabled={answeredCount < activeLesson.exercises.length}
+                  disabled={answeredCount < activeExercises.length}
                   className="rounded-2xl bg-gradient-to-r from-violet-600 to-cyan-500 px-6 py-3 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  Chấm điểm Bài tập ({answeredCount}/{activeLesson.exercises.length} câu đã chọn)
+                  Chấm điểm Bài tập ({answeredCount}/{activeExercises.length} câu đã chọn)
                 </button>
 
                 {checkedExercises && (
@@ -785,7 +837,7 @@ export function LessonCodexView({ syllabusDocs = [] }: LessonCodexViewProps) {
                         correctCount >= passThreshold ? 'text-emerald-300' : 'text-amber-300'
                       }
                     >
-                      {correctCount}/{activeLesson.exercises.length} câu đúng
+                      {correctCount}/{activeExercises.length} câu đúng
                     </span>
                     {correctCount >= passThreshold
                       ? ' — Đạt chuẩn hoàn thành bài giảng!'

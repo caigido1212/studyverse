@@ -13,20 +13,62 @@ import {
 import { GRADE_10_GENERATORS } from '@/lib/generators/grade10Generators';
 import { GRADE_11_GENERATORS } from '@/lib/generators/grade11Generators';
 import { GRADE_12_GENERATORS } from '@/lib/generators/grade12Generators';
+import {
+  THPT_PART1_GENERATORS,
+  generateThptFullExam,
+  parseVietnameseNumber,
+  scoreTrueFalseQuestion,
+  type ShortAnswerQuestion,
+  type ThptFullExam,
+  type TrueFalseQuestion,
+  type TrueFalseStatement,
+} from '@/lib/generators/thptExamTemplates';
 
 export {
   getBranchLabel,
   getLessonBranch,
   LESSON_BRANCH_MAP,
+  questionSignature,
   type ExamTemplatePreset,
   type MathBranch,
 } from '@/lib/generators/helpers';
 
-const ALL_LESSON_GENERATORS: Record<string, ProceduralTemplateFn[]> = {
-  ...GRADE_10_GENERATORS,
-  ...GRADE_11_GENERATORS,
-  ...GRADE_12_GENERATORS,
+export {
+  generateThptFullExam,
+  parseVietnameseNumber,
+  scoreTrueFalseQuestion,
+  type ShortAnswerQuestion,
+  type ThptFullExam,
+  type TrueFalseQuestion,
+  type TrueFalseStatement,
 };
+
+// Map extra GDPT 2018 Part-I real-exam templates into their exact lessons too
+const EXTRA_LESSON_TEMPLATES: Record<string, ProceduralTemplateFn[]> = {
+  math11_l3: [THPT_PART1_GENERATORS[5]], // CSN lùi vô hạn
+  math11_l7: [THPT_PART1_GENERATORS[6], THPT_PART1_GENERATORS[7]], // BPT mũ/log cơ số < 1
+  math12_l1: [THPT_PART1_GENERATORS[4]], // Tiệm cận xiên
+  math12_l5: [THPT_PART1_GENERATORS[10]], // Khoảng tứ phân vị ghép nhóm
+  math12_l6: [THPT_PART1_GENERATORS[8]], // Nguyên hàm lượng giác/mũ
+  math12_l7: [THPT_PART1_GENERATORS[9]], // Thể tích thiết diện tam giác đều
+  math12_l9: [THPT_PART1_GENERATORS[0], THPT_PART1_GENERATORS[2]], // PT mặt phẳng qua điểm & VTPT / song song
+  math12_l10: [THPT_PART1_GENERATORS[1], THPT_PART1_GENERATORS[3], THPT_PART1_GENERATORS[11]], // Điểm thuộc đt, mặt cầu tham số, VTCP cùng phương
+};
+
+function mergeLessonGenerators(): Record<string, ProceduralTemplateFn[]> {
+  const base: Record<string, ProceduralTemplateFn[]> = {
+    ...GRADE_10_GENERATORS,
+    ...GRADE_11_GENERATORS,
+    ...GRADE_12_GENERATORS,
+  };
+  const merged: Record<string, ProceduralTemplateFn[]> = {};
+  for (const [k, list] of Object.entries(base)) {
+    merged[k] = [...list, ...(EXTRA_LESSON_TEMPLATES[k] ?? [])];
+  }
+  return merged;
+}
+
+const ALL_LESSON_GENERATORS: Record<string, ProceduralTemplateFn[]> = mergeLessonGenerators();
 
 export interface GenerateExamParams {
   grade: 10 | 11 | 12;
@@ -218,6 +260,69 @@ export function generateStructuredExam(params: GenerateExamParams): GeneratedExa
 
 export function generateExamFromLessons(params: GenerateExamParams): DemoBattleQuestion[] {
   return generateStructuredExam(params).questions;
+}
+
+/**
+ * Sinh câu hỏi ĐỘNG vô hạn cho chế độ Ôn tập Liên tục (Endless Mode):
+ * - Tăng dần độ khó theo chặng (Wave 1–2: Dễ/TB, Wave 3–4: TB, Wave 5+: Vận dụng & Chuẩn thi THPT)
+ * - Hỗ trợ lọc đúng phân môn (Tất cả / Hình học / Đại số / Xác suất – TK)
+ * - Chống lặp câu hỏi xuyên suốt phiên ôn tập
+ */
+export function generateEndlessQuestion(params: {
+  grade: 10 | 11 | 12;
+  waveNumber: number;
+  seenSignatures: Set<string>;
+  branchFilter?: 'ALL' | 'ALGEBRA' | 'GEOMETRY' | 'PROB_STATS';
+}): DemoBattleQuestion {
+  const branch = params.branchFilter ?? 'ALL';
+  const gradeLessons = STUDY_LESSONS.filter(
+    (l) => l.grade === params.grade && (branch === 'ALL' || getLessonBranch(l.id) === branch),
+  );
+  const safeLessons =
+    gradeLessons.length > 0
+      ? gradeLessons
+      : STUDY_LESSONS.filter((l) => l.grade === params.grade);
+
+  const templates = safeLessons.flatMap((l) => ALL_LESSON_GENERATORS[l.id] ?? []);
+  const targetDiff =
+    params.waveNumber <= 2 ? 1 : params.waveNumber <= 4 ? 2 : 3;
+
+  // 75% ưu tiên câu tham số hóa mới toanh (không bao giờ cạn đề)
+  if (templates.length > 0 && Math.random() < 0.78) {
+    const fresh = tryGenerateUniqueProcedural(
+      templates,
+      params.seenSignatures,
+      params.seenSignatures,
+      targetDiff,
+    );
+    if (fresh) return fresh;
+  }
+
+  // 25% xen kẽ câu nền chất lượng cao đúng khối & đúng phân môn chưa từng gặp
+  const staticPool = shuffle(safeLessons.flatMap((l) => l.exercises));
+  const preferredStatic = staticPool.find(
+    (q) => !params.seenSignatures.has(questionSignature(q)) && q.difficulty >= Math.min(2, targetDiff),
+  );
+  const anyUnseenStatic =
+    preferredStatic ?? staticPool.find((q) => !params.seenSignatures.has(questionSignature(q)));
+
+  if (anyUnseenStatic) {
+    params.seenSignatures.add(questionSignature(anyUnseenStatic));
+    return {
+      ...anyUnseenStatic,
+      id: `${anyUnseenStatic.id}_endless_${Date.now()}`,
+    };
+  }
+
+  // Fallback vô hạn: sinh câu tham số hóa mới với bộ số khác
+  if (templates.length > 0) {
+    const fn = templates[Math.floor(Math.random() * templates.length)];
+    const q = fn(params.waveNumber);
+    params.seenSignatures.add(questionSignature(q));
+    return q;
+  }
+
+  return staticPool[0];
 }
 
 // ==================== CUSTOM MARKDOWN PARSER -> LESSON + AUTO QUIZ ====================

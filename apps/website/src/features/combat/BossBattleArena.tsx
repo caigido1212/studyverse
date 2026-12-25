@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -29,11 +29,13 @@ import {
 } from '@studyverse/shared';
 import { MathText } from '@/components/MathText';
 import { StatBar } from '@/components/StatBar';
+import { DemoBattleQuestion } from '@/lib/sampleWorld';
 import {
   MATH_ENCOUNTERS_BY_GRADE,
   MATH_QUESTIONS_BY_GRADE,
   findEncounterById,
 } from '@/lib/worldDimensions';
+import { generateEndlessQuestion } from '@/lib/markdownQuizGenerator';
 import { useGameStore } from '@/stores/gameStore';
 
 interface CombatSnapshot {
@@ -154,15 +156,38 @@ export function BossBattleArena() {
   const [battle, setBattle] = useState<CombatSnapshot>(createFreshSnapshot);
   const [selectedAction, setSelectedAction] = useState<BattleAction>(BattleAction.STRIKE);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
+  const [endlessBranch, setEndlessBranch] = useState<'ALL' | 'GEOMETRY' | 'ALGEBRA' | 'PROB_STATS'>('ALL');
+  const endlessSeenRef = useRef<Set<string>>(new Set());
+  const [endlessQuestion, setEndlessQuestion] = useState<DemoBattleQuestion>(() =>
+    generateEndlessQuestion({
+      grade,
+      waveNumber: 1,
+      seenSignatures: endlessSeenRef.current,
+      branchFilter: 'ALL',
+    }),
+  );
 
   useEffect(() => {
+    endlessSeenRef.current = new Set();
     setBattle(createFreshSnapshot());
     setSelectedAction(BattleAction.STRIKE);
     setSelectedOption(null);
+    if (isEndless) {
+      setEndlessQuestion(
+        generateEndlessQuestion({
+          grade,
+          waveNumber: 1,
+          seenSignatures: endlessSeenRef.current,
+          branchFilter: endlessBranch,
+        }),
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEndless, encounter.id, grade]);
+  }, [isEndless, encounter.id, grade, endlessBranch]);
 
-  const currentQuestion = questionBank[battle.questionIndex % questionBank.length];
+  const currentQuestion = isEndless
+    ? endlessQuestion
+    : questionBank[battle.questionIndex % questionBank.length];
   const potionQty = inventory.find((i) => i.code === 'hp_potion')?.quantity ?? 0;
   const aegisQty = inventory.find((i) => i.code === 'aegis_scroll')?.quantity ?? 0;
   const oracleQty = inventory.find((i) => i.code === 'oracle_crystal')?.quantity ?? 0;
@@ -352,15 +377,36 @@ export function BossBattleArena() {
     });
 
     setSelectedOption(null);
+    if (isEndless && nextStatus === BattleStatus.IN_PROGRESS) {
+      setEndlessQuestion(
+        generateEndlessQuestion({
+          grade,
+          waveNumber: nextWaveNumber,
+          seenSignatures: endlessSeenRef.current,
+          branchFilter: endlessBranch,
+        }),
+      );
+    }
     if (nextFocus < ACTION_CONFIG[selectedAction].focusCost) {
       setSelectedAction(BattleAction.STRIKE);
     }
   };
 
   const handleRestart = () => {
+    endlessSeenRef.current = new Set();
     setBattle(createFreshSnapshot());
     setSelectedAction(BattleAction.STRIKE);
     setSelectedOption(null);
+    if (isEndless) {
+      setEndlessQuestion(
+        generateEndlessQuestion({
+          grade,
+          waveNumber: 1,
+          seenSignatures: endlessSeenRef.current,
+          branchFilter: endlessBranch,
+        }),
+      );
+    }
   };
 
   return (
@@ -435,6 +481,41 @@ export function BossBattleArena() {
           ← Về Bản đồ Kiến thức
         </Link>
       </div>
+
+      {/* Endless Mode Branch Filter (Tất cả / Hình học / Đại số / Xác suất – TK) */}
+      {isEndless && (
+        <div className="arcane-panel flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-cyan-400/25 px-4 py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-[11px] font-extrabold uppercase tracking-wider text-cyan-300">
+              Ôn liên tục vô hạn (không lặp):
+            </span>
+            {(
+              [
+                { id: 'ALL', label: 'Tất cả chuyên đề' },
+                { id: 'GEOMETRY', label: 'Chỉ Hình học' },
+                { id: 'ALGEBRA', label: 'Chỉ Đại số / Giải tích' },
+                { id: 'PROB_STATS', label: 'Chỉ Xác suất – TK' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setEndlessBranch(opt.id)}
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                  endlessBranch === opt.id
+                    ? 'bg-cyan-400 text-slate-950'
+                    : 'bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+          <span className="text-[11px] text-slate-400">
+            Độ khó tự tăng theo Chặng • Chuẩn đề THPT
+          </span>
+        </div>
+      )}
 
       {/* Arena Status Header: Player vs Boss */}
       <section className="arcane-panel rounded-3xl p-5 md:p-6">

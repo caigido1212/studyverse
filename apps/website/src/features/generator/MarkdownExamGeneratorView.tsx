@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
+  Award,
   BookOpen,
   CheckCircle2,
   FileText,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { MathText } from '@/components/MathText';
 import { MarkdownRenderer } from '@/components/MarkdownRenderer';
+import { ThptFullExamView } from '@/features/generator/ThptFullExamView';
 import { DemoBattleQuestion } from '@/lib/sampleWorld';
 import { STUDY_LESSONS } from '@/lib/markdownLessons';
 import {
@@ -56,8 +58,8 @@ export function MarkdownExamGeneratorView({
       : character.gradeLevel;
   const paramLesson = searchParams.get('lesson');
 
-  const [mode, setMode] = useState<'library' | 'custom_md'>('library');
-  const effectiveMode = isAdmin ? mode : 'library';
+  const [mode, setMode] = useState<'library' | 'thpt_exam' | 'custom_md'>('library');
+  const effectiveMode = !isAdmin && mode === 'custom_md' ? 'library' : mode;
   const [grade, setGrade] = useState<10 | 11 | 12>(defaultGrade);
   const [selectedLessonIds, setSelectedLessonIds] = useState<string[]>(
     paramLesson ? [paramLesson] : [],
@@ -221,24 +223,36 @@ export function MarkdownExamGeneratorView({
             </p>
           </div>
 
-          {isAdmin && (
-            <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-slate-950/70 p-1.5">
-              <button
-                type="button"
-                onClick={() => setMode('library')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
-                  effectiveMode === 'library'
-                    ? 'bg-violet-600 text-white'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Sparkles className="h-4 w-4" />
-                Sinh đề Toán 10–12
-              </button>
+          <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-white/10 bg-slate-950/70 p-1.5">
+            <button
+              type="button"
+              onClick={() => setMode('library')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                effectiveMode === 'library'
+                  ? 'bg-violet-600 text-white'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Sparkles className="h-4 w-4" />
+              Sinh đề Chuyên đề (10–12)
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode('thpt_exam')}
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                effectiveMode === 'thpt_exam'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'text-slate-300 hover:text-white'
+              }`}
+            >
+              <Award className="h-4 w-4" />
+              Đề thi Chuẩn TN THPT (3 Phần)
+            </button>
+            {isAdmin && (
               <button
                 type="button"
                 onClick={() => setMode('custom_md')}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
                   effectiveMode === 'custom_md'
                     ? 'bg-rose-500 text-white'
                     : 'text-slate-300 hover:text-white'
@@ -247,12 +261,14 @@ export function MarkdownExamGeneratorView({
                 <FileText className="h-4 w-4" />
                 Quản trị Học liệu (.md)
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
 
-      {effectiveMode === 'library' ? (
+      {effectiveMode === 'thpt_exam' ? (
+        <ThptFullExamView />
+      ) : effectiveMode === 'library' ? (
         <section className="arcane-panel rounded-3xl p-6">
           <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
             <div>
@@ -561,7 +577,7 @@ export function MarkdownExamGeneratorView({
       )}
 
       {/* Generated Exam Interactive Runner */}
-      {generatedQuestions.length > 0 && (
+      {effectiveMode !== 'thpt_exam' && generatedQuestions.length > 0 && (
         <section className="arcane-panel arcane-glow rounded-3xl p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
