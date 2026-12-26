@@ -8,6 +8,7 @@ de/
 THPT - Truong THPT Chuyen Thai Nguyen - STUDYVERSE.pdf
 THPT - *.pdf
 *.pdf
+*.pptx
 # Next.js & Build Outputs
 .next/
 dist/
